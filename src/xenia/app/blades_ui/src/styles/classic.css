@@ -9,6 +9,12 @@
    glass; at night every surface takes Night's tint.
    ========================================================================== */
 
+/* Not inherited: see the open blade's tone, below. */
+@property --classic-tint {
+  syntax: "*";
+  inherits: false;
+}
+
 @layer components {
 
 /* --- The console's three tones -------------------------------------------
@@ -175,27 +181,30 @@
   stop-color: color-mix(in srgb, var(--b-hi) 60%, #8d8c99);
 }
 
-/* The open blade's tone, at the foot of every tab and on the drums. */
-:root[data-skin="classic"][data-tone="green"] { --classic-tint: #8fd45f; }
-:root[data-skin="classic"][data-tone="orange"] { --classic-tint: #fcc86a; }
-:root[data-skin="classic"][data-tone="amber"] { --classic-tint: #f7c578; }
-:root[data-skin="classic"][data-tone="blue"] { --classic-tint: #8fc4f0; }
-:root[data-skin="classic"][data-tone="purple"] { --classic-tint: #c9b6e5; }
-:root[data-skin="classic"][data-tone="teal"] { --classic-tint: #8fd6cc; }
-:root[data-skin="classic"][data-tone="rose"] { --classic-tint: #f2a7b9; }
-:root[data-skin="classic"][data-tone="steel"] { --classic-tint: #c3ccd6; }
+/* The open blade's tone, at the foot of every tab and on the drums. It is
+   set on what wears it (those stops and the page's background) and not
+   inherited (@property above): set on the root, every blade switch would
+   restyle every element on the page. */
+:root[data-skin="classic"][data-tone="green"] :is(body, .classic-tint) { --classic-tint: #8fd45f; }
+:root[data-skin="classic"][data-tone="orange"] :is(body, .classic-tint) { --classic-tint: #fcc86a; }
+:root[data-skin="classic"][data-tone="amber"] :is(body, .classic-tint) { --classic-tint: #f7c578; }
+:root[data-skin="classic"][data-tone="blue"] :is(body, .classic-tint) { --classic-tint: #8fc4f0; }
+:root[data-skin="classic"][data-tone="purple"] :is(body, .classic-tint) { --classic-tint: #c9b6e5; }
+:root[data-skin="classic"][data-tone="teal"] :is(body, .classic-tint) { --classic-tint: #8fd6cc; }
+:root[data-skin="classic"][data-tone="rose"] :is(body, .classic-tint) { --classic-tint: #f2a7b9; }
+:root[data-skin="classic"][data-tone="steel"] :is(body, .classic-tint) { --classic-tint: #c3ccd6; }
 
-:root[data-skin="classic"][data-theme="dark"][data-tone="green"] { --classic-tint: #2f6b1c; }
-:root[data-skin="classic"][data-theme="dark"][data-tone="orange"] { --classic-tint: #94501c; }
-:root[data-skin="classic"][data-theme="dark"][data-tone="amber"] { --classic-tint: #8c5c12; }
-:root[data-skin="classic"][data-theme="dark"][data-tone="blue"] { --classic-tint: #255d8a; }
-:root[data-skin="classic"][data-theme="dark"][data-tone="purple"] { --classic-tint: #4d3a72; }
-:root[data-skin="classic"][data-theme="dark"][data-tone="teal"] { --classic-tint: #1f6359; }
-:root[data-skin="classic"][data-theme="dark"][data-tone="rose"] { --classic-tint: #74304a; }
-:root[data-skin="classic"][data-theme="dark"][data-tone="steel"] { --classic-tint: #4a5664; }
+:root[data-skin="classic"][data-theme="dark"][data-tone="green"] :is(body, .classic-tint) { --classic-tint: #2f6b1c; }
+:root[data-skin="classic"][data-theme="dark"][data-tone="orange"] :is(body, .classic-tint) { --classic-tint: #94501c; }
+:root[data-skin="classic"][data-theme="dark"][data-tone="amber"] :is(body, .classic-tint) { --classic-tint: #8c5c12; }
+:root[data-skin="classic"][data-theme="dark"][data-tone="blue"] :is(body, .classic-tint) { --classic-tint: #255d8a; }
+:root[data-skin="classic"][data-theme="dark"][data-tone="purple"] :is(body, .classic-tint) { --classic-tint: #4d3a72; }
+:root[data-skin="classic"][data-theme="dark"][data-tone="teal"] :is(body, .classic-tint) { --classic-tint: #1f6359; }
+:root[data-skin="classic"][data-theme="dark"][data-tone="rose"] :is(body, .classic-tint) { --classic-tint: #74304a; }
+:root[data-skin="classic"][data-theme="dark"][data-tone="steel"] :is(body, .classic-tint) { --classic-tint: #4a5664; }
 
 /* A color vision palette keeps every surface neutral, the foot too. */
-:root[data-skin="classic"][data-color-vision]:not([data-color-vision="off"]) {
+:root[data-skin="classic"][data-color-vision]:not([data-color-vision="off"]) :is(body, .classic-tint) {
   --classic-tint: var(--cv-lo);
 }
 
@@ -376,7 +385,7 @@
    a sub-blade's tab is drawn as that tab (sub-blade.tsx), in the sub-blade's
    own tone, throwing its shadow out over the dimmed dashboard. */
 
-:root[data-skin="classic"] .subblade {
+:root[data-skin="classic"] .subblade[data-tone] .classic-tint {
   --classic-tint: var(--b-hi);
 }
 
