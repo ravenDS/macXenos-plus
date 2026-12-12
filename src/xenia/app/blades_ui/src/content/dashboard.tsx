@@ -14,7 +14,8 @@ import { updateSchedule } from "../ui/update-offer";
 import { openAcknowledgements } from "../ui/acknowledgements";
 import { dashboardShortcuts } from "./home";
 import { AVAILABLE, LOCALES, PSEUDO, t, useLanguage } from "../i18n";
-import { getPreferences, usePreferences } from "../ui/preferences";
+import { choiceText, getPreferences, PREFERENCE_CHOICES, usePreferences } from "../ui/preferences";
+import type { ChannelSkin } from "../ui/theme";
 
 /** The official website, on About macXenos. */
 const WEBSITE = "https://macxenos.com";
@@ -115,7 +116,8 @@ function SoundRowValue() {
 
 /** The blades' own look and sound, as on the site's Preferences blade. They
     lead the System blade (system.tsx) under a "Dashboard" heading. */
-export function dashboard(state: NativeState, experience = false): BladeDef {
+export function dashboard(state: NativeState, channels?: ChannelSkin): BladeDef {
+  const channelTheme = PREFERENCE_CHOICES.skin.find((choice) => choice.value === channels);
   return {
     id: "dashboard",
     label: t("dashboard.tab"),
@@ -187,14 +189,14 @@ export function dashboard(state: NativeState, experience = false): BladeDef {
       },
       {
         // Every game on Home (home.tsx), or on the game library's own blade.
-        // Experience keeps them in All games: there is nothing to choose.
+        // Experience and Kinetic keep them in All games: there is nothing to choose.
         id: "game-list",
         label: t("pref.gameList"),
         glyph: "blocks",
-        value: experience ? <>{t("home.allGames")}</> : <PreferenceValue pref="gameList" />,
+        value: channelTheme ? <>{t("home.allGames")}</> : <PreferenceValue pref="gameList" />,
         heading: t("pref.gameList"),
-        detail: experience ? (
-          <p>{t("dashboard.gameList.experience")}</p>
+        detail: channelTheme ? (
+          <p>{t("dashboard.gameList.channels", { theme: choiceText(channelTheme.label) })}</p>
         ) : (
           <>
             <p>{t("dashboard.gameList.detail")}</p>

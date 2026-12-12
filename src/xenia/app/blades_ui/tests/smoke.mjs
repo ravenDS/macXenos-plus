@@ -344,6 +344,58 @@ const tests = {
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
   },
 
+  async "Kinetic draws the same channels as a flat row of square cards"(page, base) {
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await page.open(base, "#home");
+    await page.eval("localStorage.setItem('macxenos-skin', 'kinetic')");
+    await page.open(base, "#home");
+    const settle = () => page.eval("new Promise((r) => setTimeout(r, 700))");
+    const front = "document.querySelector('.xp-card[aria-current] .xp-card-face .xp-card-label')?.textContent";
+    const labels = "[...document.querySelectorAll('.xp-card-face .xp-card-label')].map((e) => e.textContent).join(' | ')";
+    const shown = "[...document.querySelectorAll('.xp-channel:not([aria-hidden])')].map((e) => e.textContent).join(' | ')";
+    // Where card i stands: [left, top, width, height].
+    const rect = (i) => `JSON.stringify((({ left, top, width, height }) => [left, top, width, height])(document.querySelectorAll('.xp-card')[${i}].getBoundingClientRect()))`;
+    expect((await page.eval("document.documentElement.dataset.skin")) === "kinetic", "Kinetic did not apply");
+    expect(!(await page.eval("!!document.querySelector('.deck')")), "the blades are drawn under Kinetic");
+    expect((await page.eval(shown)) === "Settings | Profiles | Home", `channels read ${await page.eval(shown)}`);
+    const home = await page.eval(labels);
+    expect(home === "Open a game | All games | Game folders | Install content | Manage content", `Home holds ${home}`);
+    // Square cards with their own swoosh and a shadow, no reflection, no
+    // gloss.
+    expect((await page.eval("getComputedStyle(document.querySelector('.xp-card-face')).borderTopLeftRadius")) === "0px",
+      "Kinetic's cards are rounded");
+    expect(await page.eval("!!document.querySelector('.xp-card .kinetic-swoosh') && !!document.querySelector('.xp-card .kinetic-card-shadow')"),
+      "a card has no swoosh or no shadow");
+    expect(!(await page.eval("!!document.querySelector('.xp-card-mirror, .xp-card .glyph-gloss')")), "Kinetic's cards are Experience's");
+    // A flat row: the card with the cursor larger, the next one 0.775 of it
+    // on the same middle line, to its right.
+    await settle();
+    let [a, b] = [JSON.parse(await page.eval(rect(0))), JSON.parse(await page.eval(rect(1)))];
+    const ratio = b[2] / a[2];
+    expect(Math.abs(ratio - 0.775) < 0.01, `the next card is ${ratio.toFixed(3)} of the front one`);
+    expect(Math.abs(a[1] + a[3] / 2 - (b[1] + b[3] / 2)) < 1, `the cards' middles are ${a[1] + a[3] / 2} and ${b[1] + b[3] / 2}`);
+    expect(b[0] > a[0] + a[2], "the next card overlaps the front one");
+    // → brings the next card forward; the passed one shrinks to its left.
+    await page.key("ArrowRight");
+    await settle();
+    expect((await page.eval(front)) === "All games", `→ went to ${await page.eval(front)}`);
+    [a, b] = [JSON.parse(await page.eval(rect(0))), JSON.parse(await page.eval(rect(1)))];
+    expect(a[0] + a[2] < b[0] && Math.abs(a[2] / b[2] - 0.775) < 0.01, `after →, the cards stand at ${JSON.stringify([a, b])}`);
+    // The library keeps Experience's keys, and Game list names the theme.
+    await page.key("Enter");
+    const legend = await page.eval(subLegend);
+    expect(legend.includes("Sort") && legend.includes("Game options"), `the library's legend reads ${legend}`);
+    await page.open(base, "#system/game-list");
+    const pane = await page.eval("document.querySelector('.xp-screen .menu-detail:not([hidden])')?.textContent");
+    expect(pane.includes("Kinetic keeps every game"), `Game list under Kinetic reads ${pane}`);
+    // Y is day and night, and Kinetic stays.
+    await page.key("Escape");
+    await page.key("y");
+    expect((await page.eval("document.documentElement.dataset.skin")) === "kinetic", "Y left Kinetic");
+    await page.eval("localStorage.removeItem('macxenos-skin'); localStorage.removeItem('macxenos-theme')");
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
+  },
+
   async "legends stack B over A"(page, base) {
     await page.open(base, "#graphics");
     const order = await page.eval(`(() => {

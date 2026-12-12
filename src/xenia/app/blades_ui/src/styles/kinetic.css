@@ -1,0 +1,563 @@
+/* ==========================================================================
+   Kinetic (System > Theme): the blades laid out as the console's 2010
+   dashboard laid out its menus, by day or night (data-skin="kinetic"
+   beside data-theme). It is Experience's layout (channel-deck.tsx, experience.css, which
+   apply here too) as that update redrew it; this file holds what changed.
+
+     the ground    deep green overhead to lime at the horizon, a white haze
+                   along it, a pale grey floor (channel-backdrop.tsx)
+     the start     the same channels, all one size, fading upward; a flat
+                   row of square white cards, a green swoosh down each
+                   one's right side and a flat slate picture, the card with
+                   the cursor larger than the rest
+     settings      a pale panel with square corners, dark ink, a green
+                   cursor
+     sub-blades    the same panel
+
+   Measured off the console's start screen at 1280 x 720, where one --u
+   is 12.8px. Colours are the console's own, sampled; the drawings are
+   this dashboard's.
+   ========================================================================== */
+
+@layer components {
+
+:root[data-skin="kinetic"] {
+  /* Deep green overhead, lime toward the horizon, darker toward the
+     sides; then a pale grey floor, darker toward the foot. */
+  --kinetic-sky-0: #1b5e18;
+  --kinetic-sky-1: #3c8a24;
+  --kinetic-sky-2: #62ad25;
+  --kinetic-sky-3: #84c722;
+  --kinetic-sky-4: #98d01f;
+  --kinetic-side: rgba(8, 40, 6, 0.42);
+  --kinetic-haze: rgba(255, 255, 255, 0.5);
+  --kinetic-horizon: rgba(214, 218, 204, 0.6);
+  --kinetic-floor-0: #d4d6d0;
+  --kinetic-floor-1: #d4d4d4;
+  --kinetic-floor-2: #c2c2c2;
+  --kinetic-floor-3: #a8a8a8;
+  --kinetic-floor-4: #8e8e8e;
+  --kinetic-floor-5: #5f5f5f;
+  --kinetic-floor-side: rgba(0, 0, 0, 0.1);
+
+  /* The cards: white with dark ink, the swoosh's bands from its edge
+     rightward, and slate pictures. */
+  --kinetic-card: #d8d8d8;
+  --kinetic-card-hi: #dededd;
+  --kinetic-ink: #1d1f21;
+  --kinetic-ink-soft: #6f7b86;
+  --kinetic-band-0: #8dc63f;
+  --kinetic-band-1: #7dbe41;
+  --kinetic-band-2: #a6ce3e;
+  --kinetic-band-3: #d9e23c;
+  --kinetic-band-4: #c4dc40;
+  --kinetic-band-5: #e1e43a;
+  --kinetic-band-6: #b4d33f;
+  --kinetic-shade: rgba(78, 178, 62, 0.75);
+  --kinetic-icon-a: #929ca4;
+  --kinetic-icon-b: #848f99;
+  --kinetic-icon-c: #6d7984;
+  --kinetic-icon-d: #5b6875;
+  --kinetic-shadow: rgba(60, 60, 60, 0.13);
+
+  --kinetic-channel: #ebebeb;
+  --kinetic-channel-shadow: 0 1px 2px rgba(15, 15, 15, 0.5);
+
+  /* The panels: pale, dark ink, a green cursor. */
+  --kinetic-rule: rgba(15, 15, 15, 0.12);
+  --kinetic-rule-strong: rgba(15, 15, 15, 0.26);
+  --xp-slate-a: rgba(242, 242, 242, 0.97);
+  --xp-slate-b: rgba(226, 227, 228, 0.97);
+  --xp-slate-rim: rgba(15, 15, 15, 0.1);
+  --xp-solid-a: #f2f2f2;
+  --xp-solid-b: #e2e3e4;
+  --xp-bar-hi: #8cc63f;
+  --xp-bar-mid: #6fb70f;
+  --xp-bar-lo: #5a9a0d;
+
+  --field: #8ec61b;
+}
+
+:root[data-skin="kinetic"][data-theme="dark"] {
+  --kinetic-sky-0: #061105;
+  --kinetic-sky-1: #0c1f09;
+  --kinetic-sky-2: #142f0e;
+  --kinetic-sky-3: #1c3f12;
+  --kinetic-sky-4: #224915;
+  --kinetic-side: rgba(0, 0, 0, 0.45);
+  --kinetic-haze: rgba(150, 200, 110, 0.12);
+  --kinetic-horizon: rgba(44, 52, 42, 0.7);
+  --kinetic-floor-0: #2e3431;
+  --kinetic-floor-1: #292d2f;
+  --kinetic-floor-2: #222628;
+  --kinetic-floor-3: #1b1e20;
+  --kinetic-floor-4: #151719;
+  --kinetic-floor-5: #0d0e0f;
+  --kinetic-floor-side: rgba(0, 0, 0, 0.25);
+
+  --kinetic-card: #2b3338;
+  --kinetic-card-hi: #323b41;
+  --kinetic-ink: #ebebeb;
+  --kinetic-ink-soft: #b9bdc2;
+  --kinetic-band-0: #46791e;
+  --kinetic-band-1: #3b6a19;
+  --kinetic-band-2: #528724;
+  --kinetic-band-3: #85932a;
+  --kinetic-band-4: #6c8a24;
+  --kinetic-band-5: #929b2c;
+  --kinetic-band-6: #5d8526;
+  --kinetic-shade: rgba(10, 40, 8, 0.45);
+  --kinetic-icon-a: #c1c9cc;
+  --kinetic-icon-b: #aab3b8;
+  --kinetic-icon-c: #8f99a1;
+  --kinetic-icon-d: #7e8991;
+  --kinetic-shadow: rgba(0, 0, 0, 0.34);
+
+  --kinetic-channel-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+
+  --kinetic-rule: rgba(255, 255, 255, 0.12);
+  --kinetic-rule-strong: rgba(255, 255, 255, 0.3);
+  --xp-slate-a: rgba(50, 59, 65, 0.97);
+  --xp-slate-b: rgba(35, 41, 46, 0.97);
+  --xp-slate-rim: rgba(255, 255, 255, 0.1);
+  --xp-solid-a: #323b41;
+  --xp-solid-b: #23292e;
+  --xp-bar-hi: #7fbd2c;
+  --xp-bar-mid: #5e9d12;
+  --xp-bar-lo: #477a0c;
+
+  --field: #0b1509;
+}
+
+/* --- The ground (channel-backdrop.tsx) ----------------------------------------
+   Its heights follow the frame (experience.css), centred in the window: a point
+   y px down the console's 720 is at 50% + (y - 360) / 12.8 --u. */
+
+.kinetic-sky,
+.kinetic-haze,
+.kinetic-floor {
+  position: absolute;
+  inset: 0;
+}
+
+/* Darker toward the top corners, none at the horizon. */
+.kinetic-sky {
+  background:
+    radial-gradient(85% 95% at 50% calc(50% - var(--u) * 3), transparent 45%, var(--kinetic-side) 100%),
+    linear-gradient(
+      180deg,
+      var(--kinetic-sky-0) calc(50% - var(--u) * 28.1),
+      var(--kinetic-sky-1) calc(50% - var(--u) * 21.9),
+      var(--kinetic-sky-2) calc(50% - var(--u) * 15.6),
+      var(--kinetic-sky-3) calc(50% - var(--u) * 10.2),
+      var(--kinetic-sky-4) calc(50% - var(--u) * 5.5)
+    );
+}
+
+/* A white haze along the horizon, stronger at the left. */
+.kinetic-haze {
+  inset: 0 -6%;
+  background:
+    radial-gradient(42% calc(var(--u) * 5) at 18% calc(50% + var(--u) * 0.5), var(--kinetic-haze) 0%, transparent 100%),
+    radial-gradient(36% calc(var(--u) * 4) at 78% calc(50% + var(--u) * 0.2), color-mix(in srgb, var(--kinetic-haze) 60%, transparent) 0%, transparent 100%);
+}
+
+:root[data-background="shifting"] .kinetic-haze {
+  animation: kinetic-drift 48s ease-in-out infinite alternate;
+}
+
+@keyframes kinetic-drift {
+  to {
+    transform: translateX(4%);
+  }
+}
+
+.kinetic-floor {
+  background:
+    radial-gradient(75% 60% at 50% calc(50% + var(--u) * 8), transparent 55%, var(--kinetic-floor-side) 100%),
+    linear-gradient(
+      180deg,
+      transparent calc(50% - var(--u) * 4.6),
+      var(--kinetic-horizon) calc(50% - var(--u) * 1.2),
+      var(--kinetic-floor-0) calc(50% + var(--u) * 3.9),
+      var(--kinetic-floor-1) calc(50% + var(--u) * 7),
+      var(--kinetic-floor-2) calc(50% + var(--u) * 12.5),
+      var(--kinetic-floor-3) calc(50% + var(--u) * 18.8),
+      var(--kinetic-floor-4) calc(50% + var(--u) * 21.9),
+      var(--kinetic-floor-5) calc(50% + var(--u) * 28.1)
+    );
+}
+
+/* The floor starts where the sky ends: the side shade above it is the
+   sky's own. */
+.kinetic-floor {
+  -webkit-mask-image: linear-gradient(180deg, transparent calc(50% - var(--u) * 4.6), #000 calc(50% - var(--u) * 1.2));
+  mask-image: linear-gradient(180deg, transparent calc(50% - var(--u) * 4.6), #000 calc(50% - var(--u) * 1.2));
+}
+
+/* --- Channels ---------------------------------------------------------------
+   All one size, a line apart, each above fainter (the console's own
+   steps: 0.7, 0.5), on the cards' left edge; no home marker. */
+
+:root[data-skin="kinetic"] .xp-channels {
+  left: calc(var(--u) * 11.3);
+}
+
+:root[data-skin="kinetic"] .xp-channel {
+  color: var(--kinetic-channel);
+  font-size: max(15px, calc(var(--u) * 2.25));
+  text-shadow: var(--kinetic-channel-shadow);
+}
+
+:root[data-skin="kinetic"] .xp-channel[data-place="0"] {
+  transform: translateY(calc(var(--u) * 14.45));
+}
+
+:root[data-skin="kinetic"] .xp-channel[data-place="-1"] {
+  transform: translateY(calc(var(--u) * 11.75));
+  opacity: 0.7;
+}
+
+:root[data-skin="kinetic"] .xp-channel[data-place="-2"] {
+  transform: translateY(calc(var(--u) * 9.05));
+  opacity: 0.5;
+}
+
+:root[data-skin="kinetic"] .xp-channel[data-place="-3"],
+:root[data-skin="kinetic"] .xp-channel[data-place="-4"] {
+  transform: translateY(calc(var(--u) * 6.35));
+  opacity: 0;
+}
+
+:root[data-skin="kinetic"] .xp-channel[data-place="1"] {
+  transform: translateY(calc(var(--u) * 17.15));
+  opacity: 0;
+}
+
+:root[data-skin="kinetic"] .xp-channel[data-home]::before {
+  display: none;
+}
+
+/* --- The player: square, a little higher ----------------------------------- */
+
+:root[data-skin="kinetic"] .xp-player {
+  right: calc(var(--u) * 8.1);
+  top: calc(var(--u) * 4.05);
+  color: var(--kinetic-channel);
+  text-shadow: var(--kinetic-channel-shadow);
+}
+
+:root[data-skin="kinetic"] .xp-player-tag {
+  font-size: max(13px, calc(var(--u) * 1.75));
+}
+
+:root[data-skin="kinetic"] .xp-player-picture {
+  border-radius: 0;
+  box-shadow: 0 0 0 2px rgba(235, 235, 235, 0.9), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* --- Cards ------------------------------------------------------------------
+   The card with the cursor full size, its top left corner at (144, 232);
+   channel-deck.tsx (kineticSpot) sets the rest along a flat row. */
+
+:root[data-skin="kinetic"] .xp-card {
+  left: calc(var(--u) * 11.25);
+  top: calc(var(--u) * 18.125);
+  color: var(--kinetic-ink);
+}
+
+:root[data-skin="kinetic"] .xp-card-face {
+  border-radius: 0;
+  background: linear-gradient(160deg, var(--kinetic-card-hi) 0%, var(--kinetic-card) 60%);
+  box-shadow: none;
+}
+
+.kinetic-swoosh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.kinetic-band-0 {
+  fill: var(--kinetic-band-0);
+}
+
+.kinetic-band-1 {
+  fill: var(--kinetic-band-1);
+}
+
+.kinetic-band-2 {
+  fill: var(--kinetic-band-2);
+}
+
+.kinetic-band-3 {
+  fill: var(--kinetic-band-3);
+}
+
+.kinetic-band-4 {
+  fill: var(--kinetic-band-4);
+}
+
+.kinetic-band-5 {
+  fill: var(--kinetic-band-5);
+}
+
+.kinetic-band-6 {
+  fill: var(--kinetic-band-6);
+}
+
+.kinetic-band-shade {
+  fill: url(#kinetic-shade);
+}
+
+.kinetic-shade-top {
+  stop-color: var(--kinetic-shade);
+}
+
+.kinetic-shade-end {
+  stop-color: var(--kinetic-shade);
+  stop-opacity: 0;
+}
+
+.kinetic-wash {
+  fill: url(#kinetic-wash);
+}
+
+.kinetic-wash-clear {
+  stop-color: var(--kinetic-card);
+  stop-opacity: 0;
+}
+
+.kinetic-wash-full {
+  stop-color: var(--kinetic-card);
+  stop-opacity: 0.88;
+}
+
+/* The card's shadow on the floor, a little below it. */
+.kinetic-card-shadow {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  top: calc(100% + var(--u) * 1.2);
+  height: calc(var(--u) * 3);
+  background: radial-gradient(50% 50% at 50% 50%, var(--kinetic-shadow) 0%, var(--kinetic-shadow) 40%, transparent 100%);
+  pointer-events: none;
+}
+
+/* The picture: flat slate, centred a little above the card's middle, its
+   cut details the card's own white. */
+:root[data-skin="kinetic"] .xp-card-art {
+  top: calc(var(--u) * 4.1);
+  height: calc(var(--u) * 14);
+}
+
+:root[data-skin="kinetic"] .xp-card-art .glyph {
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+}
+
+:root[data-skin="kinetic"] .xp-card-icon .glyph {
+  filter: none;
+}
+
+:root[data-skin="kinetic"] .xp-card-art .glyph .glyph-cut {
+  fill: var(--kinetic-card);
+}
+
+:root[data-skin="kinetic"] .xp-card-art .glyph :is(.glyph-cut-line, .glyph-line) {
+  stroke: var(--kinetic-card);
+}
+
+:root[data-skin="kinetic"] .xp-glyph-stop-a {
+  stop-color: var(--kinetic-icon-a);
+}
+
+:root[data-skin="kinetic"] .xp-glyph-stop-b {
+  stop-color: var(--kinetic-icon-b);
+}
+
+:root[data-skin="kinetic"] .xp-glyph-stop-c {
+  stop-color: var(--kinetic-icon-c);
+}
+
+:root[data-skin="kinetic"] .xp-glyph-stop-d {
+  stop-color: var(--kinetic-icon-d);
+}
+
+:root[data-skin="kinetic"] .xp-card-image {
+  width: calc(var(--u) * 12);
+  height: calc(var(--u) * 12);
+  margin-top: calc(var(--u) * 0.5);
+  border-radius: 0;
+  box-shadow: 0 0 0 1px rgba(15, 15, 15, 0.12), 0 calc(var(--u) * 0.3) calc(var(--u) * 0.9) rgba(0, 0, 0, 0.22);
+}
+
+:root[data-skin="kinetic"] .xp-card-image::after {
+  display: none;
+}
+
+/* The picture pops as the row comes to rest, and stays put. */
+:root[data-skin="kinetic"] .xp-cards:not([data-moving]) .xp-card[aria-current="true"] .xp-card-icon {
+  animation: xp-icon-focus 430ms var(--xp-ease);
+}
+
+:root[data-skin="kinetic"] .xp-card-text {
+  left: calc(var(--u) * 1.6);
+  right: calc(var(--u) * 1.6);
+  bottom: calc(var(--u) * 2.3);
+  gap: calc(var(--u) * 0.1);
+  text-shadow: none;
+}
+
+:root[data-skin="kinetic"] .xp-card-label {
+  font-size: max(12px, calc(var(--u) * 1.8));
+}
+
+:root[data-skin="kinetic"] .xp-card-value {
+  color: var(--kinetic-ink-soft);
+  font-size: max(10px, calc(var(--u) * 1.55));
+  opacity: 1;
+}
+
+:root[data-skin="kinetic"] .xp-card-count {
+  display: none;
+}
+
+/* --- Legend ------------------------------------------------------------------ */
+
+:root[data-skin="kinetic"] .xp-foot {
+  left: calc(var(--u) * 11.3);
+  right: calc(var(--u) * 8.1);
+  top: calc(var(--u) * 49.9);
+}
+
+/* --- Panels: the settings screen and the sub-blades -----------------------
+   Pale with square corners, dark ink, the cursor a green bar. */
+
+:root[data-skin="kinetic"] .xp-panel {
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--xp-slate-a) 0%, var(--xp-slate-b) 100%);
+  box-shadow:
+    inset 0 0 0 1px var(--xp-slate-rim),
+    0 calc(var(--u) * 0.5) calc(var(--u) * 2) rgba(0, 0, 0, 0.28);
+}
+
+:root[data-skin="kinetic"] .xp-panel-scroll {
+  scrollbar-color: var(--kinetic-rule-strong) transparent;
+}
+
+:root[data-skin="kinetic"] .xp-screen,
+:root[data-skin="kinetic"] .subblade[data-tone][data-side] {
+  --radius-row: 0px;
+  --b-hi: #f4f4f4;
+  --b-base: #ebebeb;
+  --b-lo: #b9bdc2;
+  --b-rim: rgba(15, 15, 15, 0.16);
+  --b-title: #2b3338;
+  --b-title-shadow: none;
+  --b-ink: #2b3338;
+  --b-ink-soft: #586066;
+  --emboss: none;
+  --focus: #6fb70f;
+  --hl-a: var(--xp-bar-mid);
+  --hl-b: var(--xp-bar-lo);
+  --hl-c: rgba(15, 15, 15, 0.06);
+  --hl-gloss: transparent;
+  --hl-rim: var(--kinetic-rule-strong);
+  --hl-ring: transparent;
+  --hl-drop: transparent;
+}
+
+:root[data-skin="kinetic"][data-theme="dark"] .xp-screen,
+:root[data-skin="kinetic"][data-theme="dark"] .subblade[data-tone][data-side] {
+  --b-hi: #3a444a;
+  --b-base: #2b3338;
+  --b-lo: #121618;
+  --b-rim: rgba(255, 255, 255, 0.2);
+  --b-title: #ebebeb;
+  --b-ink: #ebebeb;
+  --b-ink-soft: #b9bdc2;
+  --focus: #8cc63f;
+  --hl-c: rgba(255, 255, 255, 0.08);
+}
+
+/* The screen's title stays white over the sky; it and the panel line up
+   with the cards and the player. */
+:root[data-skin="kinetic"] .xp-screen-title {
+  left: calc(var(--u) * 11.3);
+  color: var(--kinetic-channel);
+  text-shadow: var(--kinetic-channel-shadow);
+}
+
+:root[data-skin="kinetic"] .xp-panel {
+  left: calc(var(--u) * 11.25);
+  right: calc(var(--u) * 8.1);
+}
+
+:root[data-skin="kinetic"] :is(.xp-screen, .subblade) .menu-item::after {
+  border-top-color: var(--kinetic-rule);
+}
+
+/* White ink on the bar, its secondary lines too. */
+:root[data-skin="kinetic"] :is(.xp-screen, .subblade) .menu-row[data-focused="true"] {
+  --b-ink: #ffffff;
+  --b-ink-soft: rgba(255, 255, 255, 0.84);
+  border-color: transparent;
+  background: linear-gradient(180deg, var(--xp-bar-hi) 0%, var(--xp-bar-mid) 55%, var(--xp-bar-lo) 100%);
+  box-shadow: none;
+  color: #fff;
+  text-shadow: none;
+}
+
+/* The rows' glyphs in the cards' slate, their cuts the panel's own. */
+:root[data-skin="kinetic"] :is(.xp-screen, .subblade) .glyph {
+  fill: url(#xp-glyph-fill);
+  filter: none;
+}
+
+:root[data-skin="kinetic"] :is(.xp-screen, .subblade) .glyph .glyph-cut {
+  fill: var(--b-base);
+}
+
+:root[data-skin="kinetic"] :is(.xp-screen, .subblade) .glyph :is(.glyph-cut-line, .glyph-line) {
+  stroke: var(--b-base);
+}
+
+:root[data-skin="kinetic"] :is(.xp-screen, .subblade) .menu-row[data-focused="true"] .glyph {
+  fill: #fff;
+}
+
+:root[data-skin="kinetic"] :is(.xp-screen, .subblade) .menu-row[data-focused="true"] .glyph .glyph-cut {
+  fill: var(--xp-bar-mid);
+}
+
+:root[data-skin="kinetic"] :is(.xp-screen, .subblade) .pref-option[aria-checked="true"],
+:root[data-skin="kinetic"] :is(.xp-screen, .subblade) .pane-button:not(.pane-button--quiet) {
+  border-color: transparent;
+  color: #fff;
+  text-shadow: none;
+}
+
+:root[data-skin="kinetic"] :is(.xp-screen, .subblade) .pref-option {
+  border-color: var(--kinetic-rule-strong);
+}
+
+:root[data-skin="kinetic"] .xp-screen .menu-feature {
+  border-bottom-color: var(--kinetic-rule);
+}
+
+:root[data-skin="kinetic"] .subblade .subblade-skin.blade-skin {
+  border-radius: 0;
+  background: linear-gradient(180deg, var(--xp-solid-a) 0%, var(--xp-solid-b) 100%);
+}
+
+:root[data-skin="kinetic"] .subblade[data-tone="metal"] .subblade-item + .subblade-item {
+  border-top-color: var(--kinetic-rule);
+}
+
+:root[data-skin="kinetic"] .subblade-dim {
+  background: rgba(10, 30, 8, 0.45);
+}
+
+} /* @layer components */

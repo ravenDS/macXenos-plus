@@ -294,8 +294,9 @@ export function dashboardShortcuts(state: NativeState): string {
   return formatList(ways, "disjunction");
 }
 
-/** Home under Experience: its cards, in the order the theme sets them. Now playing
-    comes first while a game runs; the games themselves are in All games. */
+/** Home under Experience and Kinetic: its cards, in the order those themes set
+    them. Now playing comes first while a game runs; the games themselves
+    are in All games. */
 function cardsHome(state: NativeState, nowPlaying: MenuItem[]): BladeDef {
   const menu: MenuItem[] = [
     ...nowPlaying,
@@ -349,9 +350,9 @@ function cardsHome(state: NativeState, nowPlaying: MenuItem[]): BladeDef {
   return { id: "home", label: t("home.tab"), title: t("channel.home"), tone: "green", menu };
 }
 
-/** The game library as a blade, for Experience: its settings screen shows a game's
-    pane when X in All games asks for its options. Every game, A to Z; a
-    row's id is its place in that order (gameLibraryRow). */
+/** The game library as a blade, for Experience and Kinetic: its settings screen
+    shows a game's pane when X in All games asks for its options. Every
+    game, A to Z; a row's id is its place in that order (gameLibraryRow). */
 export function gameLibrary(state: NativeState): BladeDef {
   return {
     id: "games",
@@ -368,7 +369,7 @@ export function gameLibraryRow(state: NativeState, path: string): string {
   return index < 0 ? "" : `game-${index}`;
 }
 
-export function home(state: NativeState, gameList: GameListPref, experience = false): BladeDef {
+export function home(state: NativeState, gameList: GameListPref, cards = false): BladeDef {
   const menu: MenuItem[] = [];
   // Every game listed on Home (Dashboard › Game list); otherwise the games
   // are on the library's blade, and Home is as it always was.
@@ -414,7 +415,7 @@ export function home(state: NativeState, gameList: GameListPref, experience = fa
     );
   }
 
-  if (experience) return cardsHome(state, menu);
+  if (cards) return cardsHome(state, menu);
 
   // The game played last, or the recent ones on the library's blade. While
   // a game runs, Now playing stands where Last played would, and that game

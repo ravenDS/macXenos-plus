@@ -9,7 +9,7 @@ import { ChannelDeck } from "./ui/channel-deck";
 import { DashboardBackdrop } from "./ui/dashboard-field";
 import { startGamepad } from "./ui/gamepad";
 import { usePreferences } from "./ui/preferences";
-import { useSkin } from "./ui/theme";
+import { channelSkin, useSkin } from "./ui/theme";
 import { SoundOffer } from "./ui/sound-offer";
 import { UpdateOffer } from "./ui/update-offer";
 
@@ -19,14 +19,16 @@ function App() {
   // language changes, and Home's rows when the game list does.
   const language = useLanguage();
   const { gameList } = usePreferences();
-  // Experience lays the same blades out as channels of tiles (channel-deck.tsx).
-  const experience = useSkin() === "experience";
-  const blades = useMemo(() => buildBlades(state, gameList, experience), [state, language, gameList, experience]);
+  // Experience and Kinetic lay the same blades out as channels of cards
+  // (channel-deck.tsx).
+  const skin = useSkin();
+  const channels = channelSkin(skin) ? skin : undefined;
+  const blades = useMemo(() => buildBlades(state, gameList, channels), [state, language, gameList, channels]);
   if (!state.connected) return <DashboardBackdrop />;
   return (
     <>
       <DashboardBackdrop />
-      {experience ? <ChannelDeck blades={blades} state={state} /> : <BladeDeck blades={blades} />}
+      {channels ? <ChannelDeck blades={blades} state={state} look={channels} /> : <BladeDeck blades={blades} />}
       <SoundOffer />
       <UpdateOffer />
     </>

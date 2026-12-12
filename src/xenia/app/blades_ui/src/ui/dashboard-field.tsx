@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ExperienceBackdrop } from "./channel-backdrop";
+import { KineticBackdrop, ExperienceBackdrop } from "./channel-backdrop";
 import { useSkin, useTheme, useTone } from "./theme";
 import { usePreferences } from "./preferences";
 
@@ -238,10 +238,11 @@ export function DashboardField() {
 /**
  * The field, except under Classic, whose drums are still metal by day and
  * night (classic.css): nothing is drawn there, and nothing runs every frame.
- * Experience has its own still ground (channel-backdrop.tsx).
+ * Experience and Kinetic have their own still grounds (channel-backdrop.tsx).
  */
 export function DashboardBackdrop() {
   const skin = useSkin();
   if (skin === "classic") return null;
-  return skin === "experience" ? <ExperienceBackdrop /> : <DashboardField />;
+  if (skin === "experience") return <ExperienceBackdrop />;
+  return skin === "kinetic" ? <KineticBackdrop /> : <DashboardField />;
 }

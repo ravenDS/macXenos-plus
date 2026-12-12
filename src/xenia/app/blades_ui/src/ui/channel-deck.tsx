@@ -7,7 +7,7 @@ import { isDashboardKey } from "./keys";
 import type { FaceButton } from "./legend";
 import { getPreferences } from "./preferences";
 import { loadSounds, playSound, switchSound } from "./sound";
-import { toggleTheme, useTheme } from "./theme";
+import { toggleTheme, useTheme, type ChannelSkin } from "./theme";
 import { Toast } from "./toast";
 import { FolderEditor } from "./folder-editor";
 import { Acknowledgements } from "./acknowledgements";
@@ -22,8 +22,10 @@ import { closeSubBlade } from "./sub-blade";
 import { t } from "../i18n";
 
 /* ==========================================================================
-   The Experience theme: the same blades, laid out as the console's second
-   dashboard laid out its own menus (2008).
+   The Experience and Kinetic themes: the same blades, laid out as the console's
+   second dashboard laid out its own menus (2008), and as its 2010 update
+   redrew them (Kinetic: a flat row of square white cards, the one with the
+   cursor larger, xp-deck's `look`).
 
      start screen   Three channels down the top left, Home (the one the
                     dashboard opens on), then Profiles and Settings above
@@ -44,7 +46,8 @@ import { t } from "../i18n";
                     the current setting on the right. B, or Escape outside a
                     sub-menu, goes back to the card it came from.
 
-   Everything else is the blades' own: the sub-blades (restyled in experience.css),
+   Everything else is the blades' own: the sub-blades (restyled in experience.css
+   and kinetic.css),
    the toast, the sounds, Y for day and night, the dashboard key and Guide
    to hide it, and deep links (#profiles opens that channel, #system its
    settings screen, #system/theme at that row).
@@ -148,7 +151,7 @@ const ownerOf = (blade: string): ChannelId => ROW_CHANNELS[blade] ?? (blade === 
 
 // --- The row of cards -----------------------------------------------------------------
 
-/* The console's own layout, from its channel variables: cards stand in a
+/* Experience: the console's own layout, from its channel variables: cards stand in a
    perspective scene along a line from the front card's bottom left corner
    (96, 570, depth 0) toward (1184, 590, depth 1000), 505 units apart, each
    420 x 320. In pixels of a 1280 x 720 screen, with the camera's focal
@@ -171,15 +174,80 @@ const CATCH_UP_MS = 70;
     than this, so the row glides rather than leaps. */
 const LEAD = 0.75;
 
+/** Where a card `k` places from the one with the cursor stands, against
+    that card: moved by (dx, dy) pixels of a 1280 x 720 screen and scaled.
+    null when it is out of sight. */
+type Spot = { dx: number; dy: number; scale: number; opacity: number; fog: number };
+
+/** Experience: `k` positions behind the front card, in the console's perspective
+    (fractional while the row moves; negative once passed, when it swings
+    out past the camera). */
+function experienceSpot(k: number): Spot | null {
+  const z = STEP_Z * k;
+  if (k < -1.15 || k > DEEPEST || FOCAL + z < 120) return null;
+  const s = FOCAL / (FOCAL + z);
+  const left = 640 + (FRONT_X + STEP_X * k - 640) * s;
+  const bottom = 360 + (FRONT_BOTTOM + STEP_Y * k - 360) * s;
+  return {
+    dx: left - FRONT_X,
+    dy: bottom - CARD_H * s - (FRONT_BOTTOM - CARD_H),
+    scale: s,
+    // Fading out far back, and as it swings past the camera.
+    opacity: Math.max(0, Math.min(1, DEEPEST - k, 1 + (k + 0.35) / 0.7)),
+    // The haze of distance: barely visible.
+    fog: Math.max(0, Math.min(0.24, k * 0.04))
+  };
+}
+
+/* Kinetic: the 2010 dashboard's row, measured off its start screen at
+   1280 x 720. It is flat: the card with the cursor stands full size with
+   its top left corner at (144, 232); every other card is 0.775 of it,
+   centred on the same line (y 392), 10 px past it and 330.5 px apart (a
+   5 px gap), the passed ones as far to its left. A card on its way
+   between two places is between their sizes. */
+const KINETIC_LEFT = 144;
+const KINETIC_TOP = 232;
+const KINETIC_MIDDLE = 392;
+const KINETIC_SMALL = 0.775;
+const KINETIC_GAP = 10;
+const KINETIC_PITCH = 330.5;
+const CARD_W = 420;
+
+/** The left edge of the card `n` places (whole) from the one with the
+    cursor. */
+function kineticLeft(n: number): number {
+  if (n === 0) return KINETIC_LEFT;
+  const small = CARD_W * KINETIC_SMALL;
+  return n > 0
+    ? KINETIC_LEFT + CARD_W + KINETIC_GAP + (n - 1) * KINETIC_PITCH
+    : KINETIC_LEFT - KINETIC_GAP - small + (n + 1) * KINETIC_PITCH;
+}
+
+function kineticSpot(k: number): Spot | null {
+  const scale = 1 - (1 - KINETIC_SMALL) * Math.min(1, Math.abs(k));
+  const n = Math.floor(k);
+  const left = kineticLeft(n) + (kineticLeft(n + 1) - kineticLeft(n)) * (k - n);
+  // Past the frame's edges, as far as a window wider than 16:9 shows.
+  if (left > 1280 * 1.4 || left + CARD_W * scale < -1280 * 0.4) return null;
+  return {
+    dx: left - KINETIC_LEFT,
+    dy: KINETIC_MIDDLE - (CARD_H / 2) * scale - KINETIC_TOP,
+    scale,
+    opacity: 1,
+    fog: 0
+  };
+}
+
+const SPOTS: Record<ChannelSkin, (k: number) => Spot | null> = { experience: experienceSpot, kinetic: kineticSpot };
+
 /** What a card was last given, so a frame writes only what changed: a
     style write restyles that element, and cards out of sight change
     nothing while the row moves. */
 type Placed = { visible: boolean; transform: string; opacity: string; fog: string; fogs: HTMLElement[] };
 const placed = new WeakMap<HTMLElement, Placed>();
 
-/** Places a card `k` positions behind the front one (fractional while the
-    row moves; negative once passed, when it swings out past the camera). */
-function placeCard(el: HTMLElement, k: number) {
+/** Places a card `k` positions from the one with the cursor. */
+function placeCard(el: HTMLElement, k: number, look: ChannelSkin) {
   let last = placed.get(el);
   if (!last) {
     last = {
@@ -192,32 +260,27 @@ function placeCard(el: HTMLElement, k: number) {
     placed.set(el, last);
     el.style.visibility = "hidden";
   }
-  const z = STEP_Z * k;
-  const visible = k >= -1.15 && k <= DEEPEST && FOCAL + z >= 120;
+  const spot = SPOTS[look](k);
+  const visible = spot !== null;
   if (visible !== last.visible) {
     el.style.visibility = visible ? "visible" : "hidden";
     last.visible = visible;
   }
-  if (!visible) return;
-  const s = FOCAL / (FOCAL + z);
-  const left = 640 + (FRONT_X + STEP_X * k - 640) * s;
-  const bottom = 360 + (FRONT_BOTTOM + STEP_Y * k - 360) * s;
-  const dx = (left - FRONT_X) / PX_PER_U;
-  const dy = (bottom - CARD_H * s - (FRONT_BOTTOM - CARD_H)) / PX_PER_U;
-  const transform = `translate(calc(var(--u) * ${dx.toFixed(3)}), calc(var(--u) * ${dy.toFixed(3)})) scale(${s.toFixed(4)})`;
+  if (!spot) return;
+  const dx = spot.dx / PX_PER_U;
+  const dy = spot.dy / PX_PER_U;
+  const transform = `translate(calc(var(--u) * ${dx.toFixed(3)}), calc(var(--u) * ${dy.toFixed(3)})) scale(${spot.scale.toFixed(4)})`;
   if (transform !== last.transform) {
     el.style.transform = transform;
     last.transform = transform;
   }
-  // Fading out far back, and as it swings past the camera.
-  const opacity = Math.max(0, Math.min(1, DEEPEST - k, 1 + (k + 0.35) / 0.7)).toFixed(2);
+  const opacity = spot.opacity.toFixed(2);
   if (opacity !== last.opacity) {
     el.style.opacity = opacity;
     last.opacity = opacity;
   }
-  // The haze of distance, in steps: it is barely visible, and each change
-  // restyles the haze, not the card.
-  const fog = Math.max(0, Math.min(0.24, k * 0.04)).toFixed(2);
+  // The haze, in steps: each change restyles the haze, not the card.
+  const fog = spot.fog.toFixed(2);
   if (fog !== last.fog) {
     for (const haze of last.fogs) haze.style.opacity = fog;
     last.fog = fog;
@@ -236,7 +299,7 @@ function reducedMotion(): boolean {
  * rather than restarting a transition on every key repeat. The frames write
  * the cards' transforms directly; React never sets them.
  */
-function useCardRow(target: number, channel: string) {
+function useCardRow(target: number, channel: string, look: ChannelSkin) {
   const cards = useRef<(HTMLElement | null)[]>([]);
   // The row's element: marked while it moves, so the front card's picture
   // waits to pop until the row comes to rest (experience.css).
@@ -246,15 +309,16 @@ function useCardRow(target: number, channel: string) {
   const place = useCallback(() => {
     const { pos } = row.current;
     cards.current.forEach((el, index) => {
-      if (el) placeCard(el, index - pos);
+      if (el) placeCard(el, index - pos, look);
     });
-  }, []);
+  }, [look]);
 
-  // A channel opens in place, at its own card.
+  // A channel opens in place, at its own card; so does the row when the
+  // theme changes from one look to the other.
   useLayoutEffect(() => {
     cancelAnimationFrame(row.current.frame);
     row.current = { pos: target, frame: 0, last: 0 };
-  }, [channel]);
+  }, [channel, look]);
 
   // Cards added or rebuilt by a render take their places before paint.
   useLayoutEffect(() => place());
@@ -289,16 +353,75 @@ function useCardRow(target: number, channel: string) {
   return { cards, row, box };
 }
 
-/** What a card shows: its picture with the reflection under it, its words,
-    and the haze of distance. Drawn twice, once as its reflection. */
-function CardFace({ card }: { card: Card }) {
+/* Kinetic's swoosh: bands of green and yellow sweeping down the card's
+   right side, each band's left edge the same curve set further right, the
+   bands fanning out toward the foot. Drawn here, on a 420 x 320 card. */
+const SWOOSH_EDGE: [number, number][] = [
+  [376, 0],
+  [376, 60],
+  [340, 200],
+  [234, 320]
+];
+
+/** The swoosh's bands, left to right: how far each starts right of the
+    swoosh's edge at the card's top and at its foot. */
+const SWOOSH_BANDS: [number, number][] = [
+  [0, 0],
+  [6, 60],
+  [8, 68],
+  [14, 104],
+  [18, 126],
+  [24, 150],
+  [30, 172]
+];
+
+const SWOOSH_PATHS = SWOOSH_BANDS.map(([top, foot]) => {
+  const [p0, p1, p2, p3] = SWOOSH_EDGE.map(([x, y]) => [x + top + ((foot - top) * y) / 320, y]);
+  return `M${p0.join(" ")}C${p1.join(" ")} ${p2.join(" ")} ${p3.join(" ")}H420V0Z`;
+});
+
+function Swoosh() {
+  return (
+    <svg className="kinetic-swoosh" viewBox="0 0 420 320" preserveAspectRatio="none" aria-hidden="true">
+      {SWOOSH_PATHS.map((d, band) => (
+        <path key={band} className={`kinetic-band-${band}`} d={d} />
+      ))}
+      {/* Deeper green along the top of the sweep, and the card's own white
+          washing over its foot. */}
+      <path className="kinetic-band-shade" d={SWOOSH_PATHS[0]} />
+      <rect className="kinetic-wash" width="420" height="320" />
+    </svg>
+  );
+}
+
+/** What a card shows: its picture, its words and, under Experience, the picture's
+    reflection on the card and the haze of distance. Experience draws it twice,
+    once as the card's reflection on the floor. */
+function CardFace({ card, look }: { card: Card; look: ChannelSkin }) {
   const art = card.image ? (
     <span className="xp-card-image">
       <img src={card.image} alt="" />
     </span>
   ) : (
-    <Glyph name={card.glyph} glossy />
+    <Glyph name={card.glyph} glossy={look === "experience"} />
   );
+  const text = (
+    <span className="xp-card-text">
+      <span className="xp-card-label">{card.label}</span>
+      {card.value ? <span className="xp-card-value">{card.value}</span> : null}
+    </span>
+  );
+  if (look === "kinetic") {
+    return (
+      <>
+        <Swoosh />
+        <span className="xp-card-art" aria-hidden="true">
+          <span className="xp-card-icon">{art}</span>
+        </span>
+        {text}
+      </>
+    );
+  }
   return (
     <>
       <span className="xp-card-sheen" aria-hidden="true" />
@@ -306,10 +429,7 @@ function CardFace({ card }: { card: Card }) {
         <span className="xp-card-icon">{art}</span>
         <span className="xp-card-icon-reflection">{art}</span>
       </span>
-      <span className="xp-card-text">
-        <span className="xp-card-label">{card.label}</span>
-        {card.value ? <span className="xp-card-value">{card.value}</span> : null}
-      </span>
+      {text}
       <span className="xp-card-fog" aria-hidden="true" />
     </>
   );
@@ -327,25 +447,33 @@ const CardTile = memo(function CardTile({
   card,
   index,
   front,
+  look,
   register,
   pick
 }: {
   card: Card;
   index: number;
   front: boolean;
+  look: ChannelSkin;
   register: (index: number, el: HTMLElement | null) => void;
   pick: (index: number) => void;
 }) {
   const setRef = (el: HTMLElement | null) => register(index, el);
   const onClick = () => pick(index);
+  const image = card.image ? " xp-card-face--image" : "";
   const inner = (
     <>
-      <span className={`xp-card-face${card.image ? " xp-card-face--image" : ""}`}>
-        <CardFace card={card} />
+      <span className={`xp-card-face${image}`}>
+        <CardFace card={card} look={look} />
       </span>
-      <span className={`xp-card-mirror${card.image ? " xp-card-face--image" : ""}`} aria-hidden="true">
-        <CardFace card={card} />
-      </span>
+      {look === "experience" ? (
+        <span className={`xp-card-mirror${image}`} aria-hidden="true">
+          <CardFace card={card} look={look} />
+        </span>
+      ) : (
+        // Kinetic's cards stand on the floor: a soft shadow under each.
+        <span className="kinetic-card-shadow" aria-hidden="true" />
+      )}
     </>
   );
   const shared = {
@@ -380,8 +508,10 @@ const CardTile = memo(function CardTile({
   );
 });
 
-/** The gradient and clip the cards' glossy glyphs draw with: white over
-    lime, and a bright arc across the upper half. */
+/** The gradient and clip the cards' glyphs draw with: under Experience white over
+    lime, with a bright arc across the upper half; under Kinetic slate
+    (kinetic.css sets the stops). And the shade at the top of Kinetic's
+    swoosh. */
 function DeckDefs() {
   return (
     <svg width="0" height="0" className="absolute" aria-hidden="true">
@@ -395,6 +525,14 @@ function DeckDefs() {
         <clipPath id="xp-gloss-arc" clipPathUnits="objectBoundingBox">
           <path d="M-0.1 -0.1H1.1V0.42C0.78 0.5 0.36 0.62 -0.1 0.62Z" />
         </clipPath>
+        <linearGradient id="kinetic-shade" x1="0" y1="0" x2="0" y2="1">
+          <stop className="kinetic-shade-top" offset="0" />
+          <stop className="kinetic-shade-end" offset="0.4" />
+        </linearGradient>
+        <linearGradient id="kinetic-wash" x1="0" y1="0" x2="0" y2="1">
+          <stop className="kinetic-wash-clear" offset="0.68" />
+          <stop className="kinetic-wash-full" offset="1" />
+        </linearGradient>
       </defs>
     </svg>
   );
@@ -493,7 +631,7 @@ function fromHash(): [string, string] {
   return [blade, row];
 }
 
-export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: NativeState }) {
+export function ChannelDeck({ blades, state, look }: { blades: BladeDef[]; state: NativeState; look: ChannelSkin }) {
   const theme = useTheme();
   const channels = useMemo(() => channelsOf(blades), [blades]);
   // Where the endless list of channels stands: ↑ and ↓ turn it for ever,
@@ -513,7 +651,7 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
   const current = channels[channel];
   const cards = current.cards;
   const index = Math.min(focus[current.id] ?? 0, Math.max(0, cards.length - 1));
-  const { cards: cardEls, row, box: cardsBox } = useCardRow(index, current.id);
+  const { cards: cardEls, row, box: cardsBox } = useCardRow(index, current.id, look);
   const screenBlade = screen ? blades.find((blade) => blade.id === screen.blade) : undefined;
 
   // Read inside the handlers without re-binding them on every move.
@@ -896,7 +1034,15 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
 
           <div ref={cardsBox} className="xp-cards" key={current.id} data-direction={direction > 0 ? "down" : "up"}>
             {cards.map((card, at) => (
-              <CardTile key={card.id} card={card} index={at} front={at === index} register={register} pick={pick} />
+              <CardTile
+                key={card.id}
+                card={card}
+                index={at}
+                front={at === index}
+                look={look}
+                register={register}
+                pick={pick}
+              />
             ))}
             {cards.length > 0 ? (
               <span className="xp-card-count" aria-hidden="true">
@@ -936,7 +1082,7 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
         </footer>
       </div>
 
-      {/* The sub-blades, drawn as Experience panels by experience.css. */}
+      {/* The sub-blades, drawn as panels by experience.css and kinetic.css. */}
       <AllGames tone="amber" />
       <FolderEditor />
       <Acknowledgements />

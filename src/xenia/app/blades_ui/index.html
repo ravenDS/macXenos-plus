@@ -14,7 +14,7 @@
           var d = window.matchMedia("(prefers-color-scheme: dark)").matches;
           r.dataset.theme = s === "dark" || s === "light" ? s : d ? "dark" : "light";
           var sk = localStorage.getItem("macxenos-skin");
-          if (sk === "classic" || sk === "experience") r.dataset.skin = sk;
+          if (sk === "classic" || sk === "experience" || sk === "kinetic") r.dataset.skin = sk;
           var cv = localStorage.getItem("macxenos-color-vision");
           r.dataset.colorVision = cv === "red-green" || cv === "blue-yellow" ? cv : "off";
           var m = localStorage.getItem("macxenos-motion");

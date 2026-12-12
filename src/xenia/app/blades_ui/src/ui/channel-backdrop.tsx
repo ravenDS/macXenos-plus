@@ -116,3 +116,22 @@ export function ExperienceBackdrop() {
     </div>
   );
 }
+
+/* ==========================================================================
+   The Kinetic theme's ground, as the console's 2010 dashboard lit its
+   default theme: deep green overhead brightening to lime toward the
+   horizon, darker toward the sides; a white haze along the horizon; and a
+   pale grey floor that darkens toward the foot of the screen. Gradients
+   only (kinetic.css): one paint, and nothing runs every frame. With
+   Background set to shifting, the haze drifts slowly (a transform).
+   ========================================================================== */
+
+export function KineticBackdrop() {
+  return (
+    <div className="xp-backdrop kinetic-backdrop" aria-hidden="true">
+      <div className="kinetic-sky" />
+      <div className="kinetic-haze" />
+      <div className="kinetic-floor" />
+    </div>
+  );
+}
