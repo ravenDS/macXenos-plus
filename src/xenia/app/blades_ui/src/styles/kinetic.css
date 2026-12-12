@@ -532,8 +532,12 @@
   fill: var(--xp-bar-mid);
 }
 
+/* White ink on a chosen option or a pane's action, a Recommended tag
+   too. */
 :root[data-skin="kinetic"] :is(.xp-screen, .subblade) .pref-option[aria-checked="true"],
 :root[data-skin="kinetic"] :is(.xp-screen, .subblade) .pane-button:not(.pane-button--quiet) {
+  --b-ink: #ffffff;
+  --b-ink-soft: rgba(255, 255, 255, 0.84);
   border-color: transparent;
   color: #fff;
   text-shadow: none;
