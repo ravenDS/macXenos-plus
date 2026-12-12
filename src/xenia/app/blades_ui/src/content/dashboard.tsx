@@ -15,7 +15,7 @@ import { openAcknowledgements } from "../ui/acknowledgements";
 import { dashboardShortcuts } from "./home";
 import { AVAILABLE, LOCALES, PSEUDO, t, useLanguage } from "../i18n";
 import { choiceText, getPreferences, PREFERENCE_CHOICES, usePreferences } from "../ui/preferences";
-import type { ChannelSkin } from "../ui/theme";
+import type { CardSkin } from "../ui/theme";
 
 /** The official website, on About macXenos. */
 const WEBSITE = "https://macxenos.com";
@@ -116,8 +116,8 @@ function SoundRowValue() {
 
 /** The blades' own look and sound, as on the site's Preferences blade. They
     lead the System blade (system.tsx) under a "Dashboard" heading. */
-export function dashboard(state: NativeState, channels?: ChannelSkin): BladeDef {
-  const channelTheme = PREFERENCE_CHOICES.skin.find((choice) => choice.value === channels);
+export function dashboard(state: NativeState, cards?: CardSkin): BladeDef {
+  const cardsTheme = PREFERENCE_CHOICES.skin.find((choice) => choice.value === cards);
   return {
     id: "dashboard",
     label: t("dashboard.tab"),
@@ -189,14 +189,15 @@ export function dashboard(state: NativeState, channels?: ChannelSkin): BladeDef 
       },
       {
         // Every game on Home (home.tsx), or on the game library's own blade.
-        // Experience and Kinetic keep them in All games: there is nothing to choose.
+        // Experience, Kinetic and Subway keep them in All games: there is
+        // nothing to choose.
         id: "game-list",
         label: t("pref.gameList"),
         glyph: "blocks",
-        value: channelTheme ? <>{t("home.allGames")}</> : <PreferenceValue pref="gameList" />,
+        value: cardsTheme ? <>{t("home.allGames")}</> : <PreferenceValue pref="gameList" />,
         heading: t("pref.gameList"),
-        detail: channelTheme ? (
-          <p>{t("dashboard.gameList.channels", { theme: choiceText(channelTheme.label) })}</p>
+        detail: cardsTheme ? (
+          <p>{t("dashboard.gameList.cards", { theme: choiceText(cardsTheme.label) })}</p>
         ) : (
           <>
             <p>{t("dashboard.gameList.detail")}</p>

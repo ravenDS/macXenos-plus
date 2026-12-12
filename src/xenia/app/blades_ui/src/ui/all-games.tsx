@@ -4,7 +4,7 @@ import { whenPlayed } from "../content/home";
 import type { BladeTone } from "./blade";
 import { playSound } from "./sound";
 import { closeSubBlade, openSubBlade, SubBlade, useSubBladeOpen } from "./sub-blade";
-import { channelSkin, useSkin } from "./theme";
+import { cardSkin, useSkin } from "./theme";
 import { showToast } from "./toast";
 import { t, type MessageKey } from "../i18n";
 
@@ -15,10 +15,10 @@ import { t, type MessageKey } from "../i18n";
  * when a signed-in profile has them) or a grid of cards with the same on
  * each. A plays, B goes back, X changes the order, Y changes the view.
  *
- * Under Experience and Kinetic it is always the list: Y changes the order, and X
- * asks for the game's options (GAME_OPTIONS_EVENT), which channel-deck.tsx
- * shows on a settings screen before bringing the library back at that
- * game.
+ * Under Experience, Kinetic and Subway it is always the list: Y changes
+ * the order, and X asks for the game's options (GAME_OPTIONS_EVENT), which
+ * channel-deck.tsx and subway-deck.tsx show on a settings screen before
+ * bringing the library back at that game.
  */
 
 /** The game the library opens on next, by path, if not its first. */
@@ -29,7 +29,8 @@ export const openAllGames = (path = "") => {
   openSubBlade("all-games");
 };
 
-/** Under Experience and Kinetic, X in the library: detail is the game's path. */
+/** Under Experience, Kinetic and Subway, X in the library: detail is the
+    game's path. */
 export const GAME_OPTIONS_EVENT = "game-options";
 
 /** X steps through these in this order: the two orders, then each backwards. */
@@ -90,13 +91,14 @@ export function sorted(games: RecentTitle[], sort: Sort): RecentTitle[] {
 
 export function AllGames({ tone }: { tone: BladeTone }) {
   const { allGames, gameFolders, profiles } = useNative();
-  // Experience and Kinetic (channelSkin) set the library's keys their own way.
-  const experience = channelSkin(useSkin());
+  // Experience, Kinetic and Subway (cardSkin) set the library's keys their
+  // own way.
+  const cards = cardSkin(useSkin());
   // The tab says whose library this is, not only who is signed in.
   const player = profiles.find((profile) => profile.slot === 0);
   const [sort, setSort] = useState<Sort>(() => saved(SORT_KEY, SORTS, "recent"));
   const [chosenView, setView] = useState<View>(() => saved(VIEW_KEY, ["list", "cards"] as const, "list"));
-  const view: View = experience ? "list" : chosenView;
+  const view: View = cards ? "list" : chosenView;
   const games = sorted(allGames, sort);
   const [focus, setFocus] = useState(0);
   // Opened again on a game (back from its options): the list starts there.
@@ -160,14 +162,14 @@ export function AllGames({ tone }: { tone: BladeTone }) {
       tabLabel={player?.gamertag ? t("allGames.tab.player", { name: player.gamertag }) : t("allGames.tab")}
       count={games.length}
       onActivate={play}
-      onX={experience ? gameOptions : changeSort}
-      onY={experience ? changeSort : changeView}
+      onX={cards ? gameOptions : changeSort}
+      onY={cards ? changeSort : changeView}
       onFocusChange={setFocus}
       grid={view === "cards"}
       resetKey={`${sort}|${returnTo}`}
       resetFocus={returnAt}
       legend={() => ({
-        left: experience
+        left: cards
           ? [
               // Y changes the order (it names the one in force); X opens
               // the game's options.

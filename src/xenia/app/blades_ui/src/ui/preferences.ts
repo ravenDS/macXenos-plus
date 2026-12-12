@@ -10,8 +10,11 @@ import { AVAILABLE, LOCALES, PSEUDO, setLanguageChoice, t, type LanguageChoice, 
  *           the blades as the console's first dashboard drew them
  *           (data-skin, styles/classic.css and ui/classic-tab.tsx); or
  *           "experience", channels of tiles as its second one laid them out
- *           (styles/experience.css and ui/channel-deck.tsx); or "kinetic", the same
- *           channels as its 2010 dashboard drew them (styles/kinetic.css)
+ *           (styles/experience.css and ui/channel-deck.tsx); "kinetic", the
+ *           same channels as its 2010 dashboard drew them (styles/kinetic.css);
+ *           or "subway", pages of tiles and panes under a row of their names
+ *           as its 2011 dashboard set them (styles/subway.css and
+ *           ui/subway-deck.tsx)
  *   theme   its style: "system" follows the OS (stored as no key at all,
  *           which is what the site has always done), or a fixed "light"
  *           (Day) / "dark" (Night)
@@ -34,7 +37,7 @@ import { AVAILABLE, LOCALES, PSEUDO, setLanguageChoice, t, type LanguageChoice, 
  */
 
 export type ColorVisionPref = "off" | "red-green" | "blue-yellow";
-export type SkinPref = "macxenos" | "classic" | "experience" | "kinetic";
+export type SkinPref = "macxenos" | "classic" | "experience" | "kinetic" | "subway";
 export type ThemePref = "system" | "light" | "dark";
 export type MotionPref = "fast" | "slow" | "reduced";
 export type BackgroundPref = "shifting" | "still";
@@ -94,7 +97,7 @@ const DEFAULTS: Preferences = {
 
 const ALLOWED: { [K in keyof Preferences]: readonly Preferences[K][] } = {
   language: ["system", ...LOCALES.map((locale) => locale.code), PSEUDO],
-  skin: ["macxenos", "classic", "experience", "kinetic"],
+  skin: ["macxenos", "classic", "experience", "kinetic", "subway"],
   theme: ["system", "light", "dark"],
   colorVision: ["off", "red-green", "blue-yellow"],
   motion: ["fast", "slow", "reduced"],
@@ -138,7 +141,8 @@ export const PREFERENCE_CHOICES: { [K in ChoicePref]: Choice<K>[] } = {
     { value: "macxenos", label: { raw: "macXenos" } },
     { value: "classic", label: "pref.skin.classic" },
     { value: "experience", label: { raw: "Experience" } },
-    { value: "kinetic", label: { raw: "Kinetic" } }
+    { value: "kinetic", label: { raw: "Kinetic" } },
+    { value: "subway", label: { raw: "Subway" } }
   ],
   theme: [
     { value: "system", label: "pref.theme.system", short: "pref.theme.system.short" },
@@ -237,8 +241,8 @@ function apply(prefs: Preferences) {
   const root = document.documentElement;
   root.dataset.theme =
     prefs.theme === "system" ? (systemDark().matches ? "dark" : "light") : prefs.theme;
-  // Classic, Experience and Kinetic draw over either style; macXenos' own look has
-  // no marker.
+  // Classic, Experience, Kinetic and Subway draw over either style;
+  // macXenos' own look has no marker.
   if (prefs.skin !== "macxenos") root.dataset.skin = prefs.skin;
   else delete root.dataset.skin;
   root.dataset.colorVision = prefs.colorVision;

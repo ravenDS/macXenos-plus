@@ -6,6 +6,7 @@ import { formatBytes, openManageContent } from "../ui/manage-content";
 import { openFolderEditor } from "../ui/folder-editor";
 import { openGamePatches } from "../ui/game-patches";
 import type { GameListPref } from "../ui/preferences";
+import type { CardSkin } from "../ui/theme";
 import { ScanProgress } from "../ui/scan-progress";
 import { showToast } from "../ui/toast";
 import {
@@ -294,10 +295,35 @@ export function dashboardShortcuts(state: NativeState): string {
   return formatList(ways, "disjunction");
 }
 
-/** Home under Experience and Kinetic: its cards, in the order those themes set
-    them. Now playing comes first while a game runs; the games themselves
-    are in All games. */
-function cardsHome(state: NativeState, nowPlaying: MenuItem[]): BladeDef {
+/** Installed content: what Install content and Manage content do, side by
+    side in one pane (Home with every game listed, and Subway's tile). */
+function installedContent(): MenuItem {
+  return {
+    id: "installed-content",
+    label: t("content.title"),
+    glyph: "layers",
+    heading: t("content.title"),
+    detail: (
+      <>
+        <p className="m-0">{t("home.install.detail")}</p>
+        {/* Side by side, as in Game folders: → steps from one to the
+            other, as ↓ does. */}
+        <div className="flex flex-wrap gap-x-[0.6em]">
+          <PaneAction onSelect={() => send({ op: "installContent" })}>{t("home.install")}</PaneAction>
+          {/* "Manage": short, so both fit on one line in most languages. */}
+          <PaneAction onSelect={openManageContent}>{t("home.manageContent.short")}</PaneAction>
+        </div>
+      </>
+    )
+  };
+}
+
+/** Home under Experience, Kinetic and Subway: its cards, in the order
+    those themes set them. Now playing comes first while a game runs; the
+    games themselves are in All games. Subway has one tile for installed
+    content where the others have a card each for installing and
+    managing. */
+function cardsHome(state: NativeState, nowPlaying: MenuItem[], skin: CardSkin): BladeDef {
   const menu: MenuItem[] = [
     ...nowPlaying,
     {
@@ -330,32 +356,39 @@ function cardsHome(state: NativeState, nowPlaying: MenuItem[]): BladeDef {
       heading: t("home.gameFolders"),
       detail: <GameFoldersPane />
     },
-    {
-      id: "install",
-      label: t("home.install"),
-      glyph: "layers",
-      heading: t("home.install"),
-      detail: <p>{t("home.install.detail")}</p>,
-      onSelect: () => send({ op: "installContent" })
-    },
-    {
-      id: "manage-content",
-      label: t("home.manageContent"),
-      glyph: "wrench",
-      heading: t("home.manageContent"),
-      detail: <p>{t("home.manageContent.detail")}</p>,
-      onSelect: () => openManageContent()
-    }
+    ...(skin === "subway"
+      ? [installedContent()]
+      : [
+          {
+            id: "install",
+            label: t("home.install"),
+            glyph: "layers" as const,
+            heading: t("home.install"),
+            detail: <p>{t("home.install.detail")}</p>,
+            onSelect: () => send({ op: "installContent" })
+          },
+          {
+            id: "manage-content",
+            label: t("home.manageContent"),
+            glyph: "wrench" as const,
+            heading: t("home.manageContent"),
+            detail: <p>{t("home.manageContent.detail")}</p>,
+            onSelect: () => openManageContent()
+          }
+        ])
   ];
   return { id: "home", label: t("home.tab"), title: t("channel.home"), tone: "green", menu };
 }
 
-/** The game library as a blade, for Experience and Kinetic: its settings screen
-    shows a game's pane when X in All games asks for its options. Every
+/** The game library's blade id (gameLibrary). */
+export const GAME_LIBRARY = "games";
+
+/** The game library as a blade, for Experience, Kinetic and Subway: its
+    settings screen shows a game's pane when X in All games asks for its options. Every
     game, A to Z; a row's id is its place in that order (gameLibraryRow). */
 export function gameLibrary(state: NativeState): BladeDef {
   return {
-    id: "games",
+    id: GAME_LIBRARY,
     label: t("allGames.title"),
     title: t("allGames.title"),
     tone: "green",
@@ -369,7 +402,7 @@ export function gameLibraryRow(state: NativeState, path: string): string {
   return index < 0 ? "" : `game-${index}`;
 }
 
-export function home(state: NativeState, gameList: GameListPref, cards = false): BladeDef {
+export function home(state: NativeState, gameList: GameListPref, cards?: CardSkin): BladeDef {
   const menu: MenuItem[] = [];
   // Every game listed on Home (Dashboard › Game list); otherwise the games
   // are on the library's blade, and Home is as it always was.
@@ -415,7 +448,7 @@ export function home(state: NativeState, gameList: GameListPref, cards = false):
     );
   }
 
-  if (cards) return cardsHome(state, menu);
+  if (cards) return cardsHome(state, menu, cards);
 
   // The game played last, or the recent ones on the library's blade. While
   // a game runs, Now playing stands where Last played would, and that game
@@ -477,24 +510,7 @@ export function home(state: NativeState, gameList: GameListPref, cards = false):
     }
   );
   if (listed) {
-    rows.push({
-      id: "installed-content",
-      label: t("content.title"),
-      glyph: "layers",
-      heading: t("content.title"),
-      detail: (
-        <>
-          <p className="m-0">{t("home.install.detail")}</p>
-          {/* Side by side, as in Game folders: → steps from one to the
-              other, as ↓ does. */}
-          <div className="flex flex-wrap gap-x-[0.6em]">
-            <PaneAction onSelect={() => send({ op: "installContent" })}>{t("home.install")}</PaneAction>
-            {/* "Manage": short, so both fit on one line in most languages. */}
-            <PaneAction onSelect={openManageContent}>{t("home.manageContent.short")}</PaneAction>
-          </div>
-        </>
-      )
-    });
+    rows.push(installedContent());
   } else {
     rows.push(
       {

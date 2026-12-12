@@ -1,0 +1,553 @@
+/* ==========================================================================
+   Subway (System > Theme): the blades as pages under a row of their names,
+   as the console's 2011 dashboard set out its own (subway-deck.tsx), by day
+   or night (data-skin="subway" beside data-theme). It shares the frame, the
+   legend, the player and the sub-blades' shape with Experience
+   (experience.css, which applies here too); this file holds the rest.
+
+     the ground    grey, darker overhead (channel-backdrop.tsx)
+     the names     lower case across the top, the current one bright
+     Home          flat green tiles, the one with the cursor lifted
+     the others    a flat panel with square corners: the blade's list on the
+                   left, its pane on the right, the cursor a green bar
+     sub-blades    the same panel
+
+   Measured off the console's home page at 1280 x 720, where one --u is
+   12.8px. The drawing is this dashboard's own.
+   ========================================================================== */
+
+@layer components {
+
+:root[data-skin="subway"] {
+  --subway-ground-0: #494a4b;
+  --subway-ground-1: #535456;
+  --subway-ground-2: #616163;
+  --subway-ground-3: #69686c;
+  --subway-ground-4: #868688;
+  --subway-ground-5: #a6a6a7;
+  --subway-ground-6: #b7b7b8;
+  --subway-ground-7: #afafb0;
+  --subway-ground-8: #a2a2a3;
+  --subway-ground-9: #8e8e90;
+
+  --subway-name: #9d9d9e;
+  --subway-name-current: #dadada;
+  --subway-tile: #108710;
+  --subway-tile-lit: #4fae4f;
+  --subway-tile-ink: #f4f4f4;
+
+  --subway-panel: rgba(242, 242, 242, 0.97);
+  --subway-rule: rgba(0, 0, 0, 0.12);
+  --subway-rule-strong: rgba(0, 0, 0, 0.3);
+  --xp-solid-a: #f2f2f2;
+  --xp-solid-b: #f2f2f2;
+  --xp-slate-rim: rgba(0, 0, 0, 0.12);
+
+  --xp-legend: #f2f2f2;
+  --xp-legend-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+  --xp-channel: #d6d6d6;
+  --xp-channel-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+
+  --field: #868688;
+}
+
+:root[data-skin="subway"][data-theme="dark"] {
+  --subway-ground-0: #0d0e0f;
+  --subway-ground-1: #121314;
+  --subway-ground-2: #17181a;
+  --subway-ground-3: #1b1c1e;
+  --subway-ground-4: #232426;
+  --subway-ground-5: #2b2c2e;
+  --subway-ground-6: #323335;
+  --subway-ground-7: #2e2f31;
+  --subway-ground-8: #27282a;
+  --subway-ground-9: #1c1d1f;
+
+  --subway-name: #707072;
+  --subway-name-current: #e6e6e6;
+  --subway-tile: #0e7a0e;
+  --subway-tile-lit: #3f9b3f;
+
+  --subway-panel: rgba(30, 30, 30, 0.96);
+  --subway-rule: rgba(255, 255, 255, 0.12);
+  --subway-rule-strong: rgba(255, 255, 255, 0.32);
+  --xp-solid-a: #1e1e1e;
+  --xp-solid-b: #1e1e1e;
+  --xp-slate-rim: rgba(255, 255, 255, 0.1);
+
+  --field: #232426;
+}
+
+/* --- The ground (channel-backdrop.tsx) --------------------------------------
+   A point y px down the console's 720 is at 50% + (y - 360) / 12.8 --u,
+   so the light falls where it did on the frame in any window. */
+
+.subway-ground {
+  background: linear-gradient(
+    180deg,
+    var(--subway-ground-0) calc(50% - var(--u) * 28.1),
+    var(--subway-ground-1) calc(50% - var(--u) * 21.9),
+    var(--subway-ground-2) calc(50% - var(--u) * 15.6),
+    var(--subway-ground-3) calc(50% - var(--u) * 12.5),
+    var(--subway-ground-4) calc(50% - var(--u) * 4.7),
+    var(--subway-ground-5) calc(50% + var(--u) * 3.1),
+    var(--subway-ground-6) calc(50% + var(--u) * 10.9),
+    var(--subway-ground-7) calc(50% + var(--u) * 17.2),
+    var(--subway-ground-8) calc(50% + var(--u) * 21.9),
+    var(--subway-ground-9) calc(50% + var(--u) * 28.1)
+  );
+}
+
+/* --- The names ----------------------------------------------------------------
+   From x 155, their baseline at y 152, 43 px apart. */
+
+.subway-pivot {
+  position: absolute;
+  left: calc(var(--u) * 12.1);
+  right: calc(var(--u) * 4.7);
+  top: calc(var(--u) * 9.1);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, #000 94%, transparent);
+}
+
+/* Slid along, the names before the current one fade out at the left. */
+.subway-pivot[data-shifted] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+
+.subway-pivot-track {
+  position: relative;
+  display: flex;
+  gap: calc(var(--u) * 3.35);
+  width: max-content;
+  transition: transform 320ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.subway-pivot-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--subway-name);
+  font: inherit;
+  font-size: max(17px, calc(var(--u) * 2.65));
+  font-weight: 300;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-transform: lowercase;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.subway-pivot-name[aria-current] {
+  color: var(--subway-name-current);
+  font-weight: 400;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  cursor: default;
+}
+
+.subway-pivot-name:focus-visible {
+  outline: none;
+  text-decoration: underline;
+}
+
+/* --- The player: small and square, at the top right ------------------------- */
+
+:root[data-skin="subway"] .xp-player {
+  right: calc(var(--u) * 7.27);
+  top: calc(var(--u) * 3.05);
+  gap: calc(var(--u) * 0.9);
+}
+
+:root[data-skin="subway"] .xp-player-tag {
+  font-size: max(13px, calc(var(--u) * 1.64));
+}
+
+:root[data-skin="subway"] .xp-player-score {
+  font-size: max(10px, calc(var(--u) * 1.05));
+}
+
+:root[data-skin="subway"] .xp-player-picture {
+  width: calc(var(--u) * 2.5);
+  height: calc(var(--u) * 2.5);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* --- Home's tiles -------------------------------------------------------------
+   subway-deck.tsx places each one; the grid slides along under the cursor. */
+
+.subway-home,
+.subway-page {
+  animation: subway-in-right 260ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+:is(.subway-home, .subway-page)[data-direction="left"] {
+  animation-name: subway-in-left;
+}
+
+@keyframes subway-in-right {
+  from {
+    opacity: 0;
+    translate: calc(var(--u) * 4) 0;
+  }
+}
+
+@keyframes subway-in-left {
+  from {
+    opacity: 0;
+    translate: calc(var(--u) * -4) 0;
+  }
+}
+
+.subway-home {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.subway-tiles {
+  position: absolute;
+  left: calc(var(--u) * 18.05);
+  top: calc(var(--u) * 14.22);
+  transition: transform 300ms cubic-bezier(0.1, 0.9, 0.2, 1);
+}
+
+.subway-tile {
+  position: absolute;
+  display: block;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--subway-tile);
+  color: var(--subway-tile-ink);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: 50% 50%;
+  /* Each tile on a layer of its own: lifting one is the compositor's work,
+     and nothing is painted again while it grows. */
+  will-change: transform;
+  transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The tile with the cursor lifts toward you, lit from its top left. */
+.subway-tile[aria-current="true"] {
+  z-index: 2;
+  background: linear-gradient(135deg, var(--subway-tile-lit) 0%, var(--subway-tile) 55%);
+  box-shadow: 0 calc(var(--u) * 0.45) calc(var(--u) * 1.2) rgba(0, 0, 0, 0.45);
+  transform: scale(1.077);
+}
+
+.subway-tile:focus-visible {
+  outline: none;
+}
+
+.subway-tile-art {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14%;
+  height: 52%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.subway-tile .glyph {
+  width: calc(var(--u) * 4.6);
+  height: calc(var(--u) * 4.6);
+  fill: var(--subway-tile-ink);
+  filter: none;
+}
+
+.subway-tile[data-size="big"] .glyph {
+  width: calc(var(--u) * 10);
+  height: calc(var(--u) * 10);
+}
+
+.subway-tile .glyph .glyph-cut {
+  fill: var(--subway-tile);
+}
+
+.subway-tile .glyph :is(.glyph-cut-line, .glyph-line) {
+  stroke: var(--subway-tile);
+}
+
+.subway-tile-image {
+  display: block;
+  width: calc(var(--u) * 5.6);
+  height: calc(var(--u) * 5.6);
+  object-fit: cover;
+}
+
+.subway-tile[data-size="big"] .subway-tile-image {
+  width: calc(var(--u) * 14);
+  height: calc(var(--u) * 14);
+}
+
+/* All games: a wall of the games, tilted, filling the tile; it fades into
+   the tile's green toward the label. */
+.subway-wall {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.subway-wall-grid {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  grid-template-columns: repeat(7, calc(var(--u) * 9.4));
+  grid-auto-rows: calc(var(--u) * 9.4);
+  gap: calc(var(--u) * 0.45);
+  transform: translate(-50%, -50%) rotate(-12deg);
+}
+
+.subway-wall-cell {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  box-shadow: 0 calc(var(--u) * 0.2) calc(var(--u) * 0.5) rgba(0, 0, 0, 0.3);
+}
+
+/* A game with no icon yet: its name on a square of green. */
+.subway-wall-name {
+  display: flex;
+  align-items: flex-end;
+  padding: calc(var(--u) * 0.6);
+  overflow: hidden;
+  background: color-mix(in srgb, var(--subway-tile) 78%, black);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: max(9px, calc(var(--u) * 1));
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.subway-wall-name[data-shade="1"] {
+  background: color-mix(in srgb, var(--subway-tile) 88%, white);
+}
+
+.subway-wall-name[data-shade="2"] {
+  background: color-mix(in srgb, var(--subway-tile) 64%, black);
+}
+
+.subway-wall::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, transparent 38%, color-mix(in srgb, var(--subway-tile) 94%, transparent) 88%),
+    linear-gradient(90deg, color-mix(in srgb, var(--subway-tile) 35%, transparent), transparent 40%);
+}
+
+.subway-tile-text {
+  position: absolute;
+  left: calc(var(--u) * 0.8);
+  right: calc(var(--u) * 0.8);
+  bottom: calc(var(--u) * 0.7);
+  display: grid;
+  line-height: 1.2;
+}
+
+.subway-tile-label {
+  overflow: hidden;
+  font-size: max(12px, calc(var(--u) * 1.56));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subway-tile-value {
+  overflow: hidden;
+  font-size: max(10px, calc(var(--u) * 1.1));
+  opacity: 0.82;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- The other pages: the blade's menu on a flat panel ---------------------- */
+
+.subway-page {
+  position: absolute;
+  left: calc(var(--u) * 18.05);
+  right: calc(var(--u) * 7.3);
+  top: calc(var(--u) * 14.22);
+  bottom: calc(var(--u) * 8.6);
+  display: flex;
+}
+
+.subway-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--subway-panel);
+  box-shadow: 0 calc(var(--u) * 0.3) calc(var(--u) * 1.4) rgba(0, 0, 0, 0.25);
+}
+
+.subway-panel-scroll {
+  flex: 1;
+  padding: calc(var(--u) * 1.4) calc(var(--u) * 2);
+  font-size: clamp(14px, calc(var(--u) * 1.55), 28px);
+  line-height: 1.4;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--subway-rule-strong) transparent;
+}
+
+:root[data-skin="subway"] :is(.subway-page, .subblade[data-tone][data-side]) {
+  --radius-row: 0px;
+  --b-hi: #f7f7f7;
+  --b-base: #efefef;
+  --b-lo: #bdbdbd;
+  --b-rim: rgba(0, 0, 0, 0.14);
+  --b-title: #1f1f1f;
+  --b-title-shadow: none;
+  --b-ink: #1f1f1f;
+  --b-ink-soft: #5c5c5c;
+  --emboss: none;
+  --focus: #108710;
+  --hl-a: var(--subway-tile);
+  --hl-b: var(--subway-tile);
+  --hl-c: rgba(0, 0, 0, 0.06);
+  --hl-gloss: transparent;
+  --hl-rim: var(--subway-rule-strong);
+  --hl-ring: transparent;
+  --hl-drop: transparent;
+}
+
+:root[data-skin="subway"][data-theme="dark"] :is(.subway-page, .subblade[data-tone][data-side]) {
+  --b-hi: #2e2e2e;
+  --b-base: #1e1e1e;
+  --b-lo: #0c0c0c;
+  --b-rim: rgba(255, 255, 255, 0.18);
+  --b-title: #ececec;
+  --b-ink: #ececec;
+  --b-ink-soft: #a8a8a8;
+  --focus: #2aa52a;
+  --hl-c: rgba(255, 255, 255, 0.08);
+}
+
+:root[data-skin="subway"] :is(.subway-page, .subblade) .menu-item::after {
+  border-top-color: var(--subway-rule);
+}
+
+/* The cursor: a flat green bar, white ink on it. */
+:root[data-skin="subway"] :is(.subway-page, .subblade) .menu-row[data-focused="true"] {
+  --b-ink: #ffffff;
+  --b-ink-soft: rgba(255, 255, 255, 0.84);
+  border-color: transparent;
+  background: var(--subway-tile);
+  box-shadow: none;
+  color: #fff;
+  text-shadow: none;
+}
+
+:root[data-skin="subway"] :is(.subway-page, .subblade) .menu-row[data-focused="true"] .menu-value {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* The rows' glyphs flat, in the ink's softer tone; white on the bar. */
+:root[data-skin="subway"] :is(.subway-page, .subblade) .glyph {
+  fill: var(--b-ink-soft);
+  filter: none;
+}
+
+:root[data-skin="subway"] :is(.subway-page, .subblade) .glyph .glyph-cut {
+  fill: var(--b-base);
+}
+
+:root[data-skin="subway"] :is(.subway-page, .subblade) .glyph :is(.glyph-cut-line, .glyph-line) {
+  stroke: var(--b-base);
+}
+
+:root[data-skin="subway"] :is(.subway-page, .subblade) .menu-row[data-focused="true"] .glyph {
+  fill: #fff;
+}
+
+:root[data-skin="subway"] :is(.subway-page, .subblade) .menu-row[data-focused="true"] .glyph .glyph-cut {
+  fill: var(--subway-tile);
+}
+
+/* Chosen options and a pane's action take the same green, white ink on
+   them (a Recommended tag too). */
+:root[data-skin="subway"] :is(.subway-page, .subblade) .pref-option[aria-checked="true"],
+:root[data-skin="subway"] :is(.subway-page, .subblade) .pane-button:not(.pane-button--quiet) {
+  --b-ink: #ffffff;
+  --b-ink-soft: rgba(255, 255, 255, 0.84);
+  border-color: transparent;
+  color: #fff;
+  text-shadow: none;
+}
+
+:root[data-skin="subway"] :is(.subway-page, .subblade) .pref-option {
+  border-color: var(--subway-rule-strong);
+}
+
+:root[data-skin="subway"] .subway-page .menu-feature {
+  border-bottom-color: var(--subway-rule);
+  box-shadow: none;
+}
+
+/* --- Sub-blades: the same flat panel ------------------------------------------ */
+
+:root[data-skin="subway"] .subblade .subblade-skin.blade-skin {
+  border-radius: 0;
+  background: var(--subway-panel);
+  box-shadow: inset 0 0 0 1px var(--xp-slate-rim);
+}
+
+:root[data-skin="subway"] .subblade[data-tone="metal"] .subblade-item + .subblade-item {
+  border-top-color: var(--subway-rule);
+}
+
+:root[data-skin="subway"] .subblade-dim {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* --- Legend ------------------------------------------------------------------ */
+
+.subway-foot {
+  left: calc(var(--u) * 7.2);
+  right: calc(var(--u) * 7.3);
+  top: calc(var(--u) * 50.4);
+}
+
+/* --- Color vision (System > Color vision) ---------------------------------
+   The panels take the palette's neutral surfaces and its cursor, as the
+   blades do (color-vision.css); the tile with the cursor takes its outline
+   as well as its lift. */
+
+:root[data-skin="subway"][data-color-vision]:not([data-color-vision="off"]) {
+  --subway-panel: var(--cv-base);
+  --xp-solid-a: var(--cv-base);
+  --xp-solid-b: var(--cv-base);
+  --xp-slate-rim: var(--cv-soft);
+}
+
+:root[data-skin="subway"][data-color-vision]:not([data-color-vision="off"]) :is(.subway-page, .subblade[data-tone][data-side]) {
+  --b-hi: var(--cv-hi);
+  --b-base: var(--cv-base);
+  --b-lo: var(--cv-lo);
+  --b-rim: var(--cv-soft);
+  --b-title: var(--cv-ink);
+  --b-ink: var(--cv-ink);
+  --b-ink-soft: var(--cv-soft);
+  --focus: var(--cv-accent);
+  --hl-a: var(--cv-hover);
+  --hl-b: var(--cv-hover);
+  --hl-c: var(--cv-hover);
+  --hl-rim: var(--cv-soft);
+}
+
+:root[data-skin="subway"][data-color-vision]:not([data-color-vision="off"]) .subway-tile[aria-current="true"] {
+  outline: calc(var(--u) * 0.25) solid var(--cv-accent);
+  outline-offset: calc(var(--u) * 0.15);
+}
+
+} /* @layer components */

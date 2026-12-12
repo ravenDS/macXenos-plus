@@ -2,7 +2,7 @@ import { t } from "../i18n";
 import type { BladeDef } from "../ui/blade";
 import { send, type NativeState } from "../native";
 import type { GameListPref } from "../ui/preferences";
-import type { ChannelSkin } from "../ui/theme";
+import type { CardSkin } from "../ui/theme";
 import { NEXT_LAUNCH } from "../ui/settings-controls";
 import { advanced } from "./advanced";
 import { audio } from "./audio";
@@ -39,19 +39,19 @@ function audioAndCpu(state: NativeState): BladeDef {
   };
 }
 
-/** The blades; under a theme of channels (Experience or Kinetic, channel-deck.tsx)
-    Home takes their cards and the game library comes too, for the games'
-    own settings screens. */
-export function buildBlades(state: NativeState, gameList: GameListPref, channels?: ChannelSkin): BladeDef[] {
+/** The blades; under a theme of cards (Experience, Kinetic or Subway) Home
+    takes their cards and the game library comes too, for the games' own
+    settings screens. */
+export function buildBlades(state: NativeState, gameList: GameListPref, cards?: CardSkin): BladeDef[] {
   const blades = [
-    home(state, gameList, channels !== undefined),
+    home(state, gameList, cards),
     graphics(state),
     controller(state),
     audioAndCpu(state),
     profiles(state),
-    system(state, channels),
+    system(state, cards),
     advanced(state),
-    ...(channels ? [gameLibrary(state)] : [])
+    ...(cards ? [gameLibrary(state)] : [])
   ];
 
   // A change that only applies at the next launch, made while a game runs:

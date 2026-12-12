@@ -200,8 +200,8 @@ every game (System > Game list).
 Graphics, Controller, Audio, CPU and Profiles carry the settings most people
 change, in player-facing words. System opens with the Dashboard's own look
 and sound (kept in the page's local storage), then the console's settings.
-System > Theme picks the theme, macXenos, Classic, Experience or Kinetic, and its style:
-Match my system, Day or Night. Classic keeps macXenos' layout and draws the blades as
+System > Theme picks the theme, macXenos, Classic, Experience, Kinetic or Subway,
+and its style: Match my system, Day or Night. Classic keeps macXenos' layout and draws the blades as
 the 2005 dashboard did (`src/ui/classic-tab.tsx`, `src/styles/classic.css`):
 pale metal tabs with a dark outer edge, each throwing its shadow on the next,
 each label on a panel standing out of its tab, set lower and shaded deeper the
@@ -212,8 +212,8 @@ deeper header, a glossy legend, glass on what can be selected, and the
 console's deeper Games green, Xbox LIVE orange and Media blue. At night every
 Classic surface takes Night's tint.
 Experience lays the same blades out as the 2008 dashboard laid out its menus
-(`src/ui/channel-deck.tsx`, `src/ui/channel-backdrop.tsx`, `src/styles/experience.css`): a
-green sky over a grey floor, and three channels down the top left, Home with
+(`src/ui/channel-deck.tsx`, `src/ui/channel-backdrop.tsx`,
+`src/styles/experience.css`): a green sky over a grey floor, and three channels down the top left, Home with
 Profiles and Settings above it, round and round (↑ ↓: above Settings comes Home
 again). Home holds Open a game, All games, Game folders, Install content and
 Manage content (and Now playing while a game runs); Profiles holds its blade's
@@ -224,9 +224,9 @@ rest; the row follows the cursor frame by frame, each card on a layer of its
 own, so holding a direction glides. A on a card does what A does on its row,
 or opens a settings screen: a blade's own menu on a slate panel, its cursor a
 lime bar, B back to the card. Sub-blades open as the same panel over the dimmed
-dashboard. All games is always a list under Experience and Kinetic: Y changes its order and X
-opens a game's options on a settings screen, B back to the library at that
-game; Game list has nothing to choose, the games being in All games. Night
+dashboard. All games is always a list under Experience, Kinetic and Subway: Y
+changes its order and X opens a game's options on a settings screen, B back to
+the library at that game; Game list has nothing to choose, the games being in All games. Night
 darkens the sky, the floor and the panels.
 Kinetic lays the same channels out as the 2010 update of that dashboard drew
 them (`src/styles/kinetic.css`, the same deck and backdrop files): deep green
@@ -236,9 +236,23 @@ green swoosh down its right side, a flat slate picture and a soft shadow on the
 floor, the card with the cursor full size and the others smaller beside it
 (the console's own measurements). Its settings screens and sub-blades are pale
 panels with square corners, dark ink and a green cursor bar; Night turns the
-cards and panels slate. Experience and Kinetic are drawn in CSS and SVG of our own,
-with the blades' glyphs and Selawik: none of the console's own art. Y switches
-between Day and Night in every theme.
+cards and panels slate.
+Subway sets the blades out as pages under a row of their names, as the 2011
+dashboard set out its own (`src/ui/subway-deck.tsx`, `src/styles/subway.css`):
+a grey ground, darker overhead; the names in lower case across the top, the
+current one bright, sliding along when it would pass the edge; Home's cards as
+flat green tiles, three small ones to a column (Open a game, Game folders and
+one Installed content for installing and managing) and All games large,
+showing a tilted wall of the games, the most recently played first; the tile
+with the cursor lifts (the arrows move between them, past the last column to
+the next page); and on every other page the blade's own list and pane on a flat
+panel with square corners, its cursor a green bar (← → change page, B back to
+Home). LB and RB change page from anywhere. A tile with nothing to do opens
+Home's own list at that row, its pane's actions ready. Night darkens the ground
+and the panels.
+Experience, Kinetic and Subway are drawn in CSS and SVG of our own, with the
+blades' glyphs and Selawik: none of the console's own art. Y switches between
+Day and Night in every theme.
 System > Color vision offers Off, Red–green, and Blue–yellow palettes. The
 accessible palettes use neutral surfaces, contrasting selection fills and focus outlines,
 and labeled cues in every theme and style. The choice applies immediately

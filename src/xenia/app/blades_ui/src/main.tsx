@@ -9,7 +9,8 @@ import { ChannelDeck } from "./ui/channel-deck";
 import { DashboardBackdrop } from "./ui/dashboard-field";
 import { startGamepad } from "./ui/gamepad";
 import { usePreferences } from "./ui/preferences";
-import { channelSkin, useSkin } from "./ui/theme";
+import { SubwayDeck } from "./ui/subway-deck";
+import { cardSkin, channelSkin, useSkin } from "./ui/theme";
 import { SoundOffer } from "./ui/sound-offer";
 import { UpdateOffer } from "./ui/update-offer";
 
@@ -20,15 +21,22 @@ function App() {
   const language = useLanguage();
   const { gameList } = usePreferences();
   // Experience and Kinetic lay the same blades out as channels of cards
-  // (channel-deck.tsx).
+  // (channel-deck.tsx), Subway as pages under a row of their names
+  // (subway-deck.tsx).
   const skin = useSkin();
-  const channels = channelSkin(skin) ? skin : undefined;
-  const blades = useMemo(() => buildBlades(state, gameList, channels), [state, language, gameList, channels]);
+  const cards = cardSkin(skin) ? skin : undefined;
+  const blades = useMemo(() => buildBlades(state, gameList, cards), [state, language, gameList, cards]);
   if (!state.connected) return <DashboardBackdrop />;
   return (
     <>
       <DashboardBackdrop />
-      {channels ? <ChannelDeck blades={blades} state={state} look={channels} /> : <BladeDeck blades={blades} />}
+      {skin === "subway" ? (
+        <SubwayDeck blades={blades} state={state} />
+      ) : channelSkin(skin) ? (
+        <ChannelDeck blades={blades} state={state} look={skin} />
+      ) : (
+        <BladeDeck blades={blades} />
+      )}
       <SoundOffer />
       <UpdateOffer />
     </>

@@ -396,6 +396,126 @@ const tests = {
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
   },
 
+  async "Subway sets the blades out as pages under their names, Home as tiles"(page, base) {
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await page.open(base, "#home");
+    await page.eval("localStorage.setItem('macxenos-skin', 'subway')");
+    await page.open(base, "#home");
+    const names = "[...document.querySelectorAll('.subway-pivot-name')].map((e) => e.textContent).join(' | ')";
+    const current = "document.querySelector('.subway-pivot-name[aria-current]')?.textContent";
+    const tiles = "[...document.querySelectorAll('.subway-tile .subway-tile-label')].map((e) => e.textContent).join(' | ')";
+    const tile = "document.querySelector('.subway-tile[aria-current] .subway-tile-label')?.textContent";
+    const row = "document.querySelector('.subway-page .menu-row[data-focused=true] span')?.textContent";
+    const hash = "location.hash";
+    expect((await page.eval("document.documentElement.dataset.skin")) === "subway", "Subway did not apply");
+    expect(!(await page.eval("!!document.querySelector('.deck')")), "the blades are drawn under Subway");
+    expect(
+      (await page.eval(names)) === "home | graphics | controller | audio & cpu | profiles | system | advanced",
+      `the names read ${await page.eval(names)}`
+    );
+    expect((await page.eval(current)) === "home", `opened on ${await page.eval(current)}`);
+    // Home's cards as tiles, one for installed content, All games the large
+    // one with a wall of the games.
+    const home = await page.eval(tiles);
+    expect(home === "Open a game | All games | Game folders | Installed content", `Home holds ${home}`);
+    expect((await page.eval("document.querySelector('.subway-tile[data-size=big] .subway-tile-label')?.textContent")) === "All games",
+      "All games is not the large tile");
+    const wall = await page.eval("document.querySelectorAll('.subway-tile[data-size=big] .subway-wall-cell').length");
+    expect(wall === 35, `All games shows ${wall} games on its wall`);
+    expect((await page.eval(tile)) === "Open a game", `the cursor starts on ${await page.eval(tile)}`);
+    // The arrows go between tiles, and past the last column to the next page.
+    await page.key("ArrowDown");
+    expect((await page.eval(tile)) === "Game folders", `↓ went to ${await page.eval(tile)}`);
+    await page.key("ArrowRight");
+    expect((await page.eval(tile)) === "All games", `→ went to ${await page.eval(tile)}`);
+    await page.key("ArrowRight");
+    expect((await page.eval(current)) === "graphics", `past the tiles: ${await page.eval(current)}`);
+    expect((await page.eval(hash)) === "#graphics", `the page left ${await page.eval(hash)}`);
+    // A page shows its blade's list and pane; ← → change page, B goes home.
+    expect(await page.eval("!!document.querySelector('.subway-page .menu-row') && !!document.querySelector('.subway-page .menu-detail')"),
+      "the graphics page has no list or pane");
+    await page.key("ArrowRight");
+    expect((await page.eval(current)) === "controller", `→ went to ${await page.eval(current)}`);
+    await page.key("ArrowLeft");
+    expect((await page.eval(current)) === "graphics", `← went to ${await page.eval(current)}`);
+    await page.key("b");
+    expect((await page.eval(current)) === "home" && (await page.eval("!!document.querySelector('.subway-tile')")),
+      `B went to ${await page.eval(current)}`);
+    // Page Up and Page Down (LB and RB) change page from the tiles too.
+    await page.eval("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', code: 'PageDown', bubbles: true }))");
+    expect((await page.eval(current)) === "graphics", `RB went to ${await page.eval(current)}`);
+    await page.eval("document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', code: 'PageUp', bubbles: true }))");
+    expect((await page.eval(current)) === "home", `LB went to ${await page.eval(current)}`);
+    // A tile with nothing to do opens Home's menu at its row, its pane's
+    // actions ready; B, B comes back to that tile.
+    expect((await page.eval(tile)) === "All games", `back on Home at ${await page.eval(tile)}`);
+    await page.key("ArrowLeft");
+    expect((await page.eval(tile)) === "Game folders", `← from All games went to ${await page.eval(tile)}`);
+    await page.key("ArrowDown");
+    expect((await page.eval(tile)) === "Installed content", `↓ went to ${await page.eval(tile)}`);
+    await page.key("Enter");
+    await page.eval("new Promise((r) => setTimeout(r, 300))");
+    expect((await page.eval(row)) === "Installed content", `A opened Home's menu at ${await page.eval(row)}`);
+    expect((await page.eval("document.documentElement.dataset.submenu")) === "on", "A did not open the pane's actions");
+    await page.key("b");
+    await page.key("b");
+    expect((await page.eval(tile)) === "Installed content", `back on ${await page.eval(tile)}`);
+    await page.open(base, "#home/game-folders");
+    expect((await page.eval(row)) === "Game folders", `Home's menu opened at ${await page.eval(row)}`);
+    await page.key("b");
+    expect((await page.eval(tile)) === "Game folders", `back on ${await page.eval(tile)}`);
+    // A deep link opens a page at its row.
+    await page.open(base, "#system/theme");
+    expect((await page.eval(current)) === "system", `#system/theme opened ${await page.eval(current)}`);
+    expect((await page.eval(row)) === "Theme", `the page opened at ${await page.eval(row)}`);
+    // The library keeps the other card themes' keys, and Game list names
+    // the theme.
+    await page.open(base, "#home");
+    await page.key("ArrowRight");
+    await page.key("Enter");
+    const legend = await page.eval(subLegend);
+    expect(legend.includes("Sort") && legend.includes("Game options"), `the library's legend reads ${legend}`);
+    await page.key("Escape");
+    await page.open(base, "#system/game-list");
+    const pane = await page.eval("document.querySelector('.subway-page .menu-detail:not([hidden])')?.textContent");
+    expect(pane.includes("Subway keeps every game"), `Game list under Subway reads ${pane}`);
+    // Escape on a page hides the dashboard; Y is day and night, and Subway
+    // stays.
+    await page.eval("window.webkit = { messageHandlers: { xenia: { postMessage: (m) => (window.sent ??= []).push(m) } } }");
+    await page.key("Escape");
+    const sent = await page.eval("JSON.stringify((window.sent ?? []).map((m) => m.op))");
+    expect(sent.includes("close"), `Escape on a page sent ${sent}`);
+    await page.key("y");
+    expect((await page.eval("document.documentElement.dataset.skin")) === "subway", "Y left Subway");
+    await page.eval("localStorage.removeItem('macxenos-skin'); localStorage.removeItem('macxenos-theme')");
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
+  },
+
+  async "Subway's library opens a game's options and comes back to it"(page, base) {
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await page.open(base, "#home");
+    await page.eval("localStorage.setItem('macxenos-skin', 'subway')");
+    await page.open(base, "#home");
+    await page.key("ArrowRight");
+    await page.key("Enter");
+    expect(await page.eval("!!document.querySelector('.subblade-layer')"), "All games did not open the library");
+    for (let i = 0; i < 30 && (await page.eval(focusedSubRow)) !== "Just Cause 2"; i++) await page.key("ArrowDown");
+    const game = await page.eval(focusedSubRow);
+    expect(game === "Just Cause 2", `no Just Cause 2 in the library (on ${game})`);
+    await page.key("x");
+    await page.eval("new Promise((r) => setTimeout(r, 600))");
+    const row = "document.querySelector('.subway-page .menu-row[data-focused=true] span')?.textContent";
+    expect((await page.eval(row)) === game, `the options are for ${await page.eval(row)}, not ${game}`);
+    expect((await page.eval("document.documentElement.dataset.submenu")) === "on", "X did not open the game's options");
+    await page.key("b");
+    await page.key("b");
+    await page.eval("new Promise((r) => setTimeout(r, 300))");
+    expect(await page.eval("!!document.querySelector('.subblade-layer[data-entered]')"), "B did not bring the library back");
+    expect((await page.eval(focusedSubRow)) === game, `the library came back at ${await page.eval(focusedSubRow)}, not ${game}`);
+    await page.eval("localStorage.removeItem('macxenos-skin'); localStorage.removeItem('macxenos.allGames.sort')");
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
+  },
+
   async "legends stack B over A"(page, base) {
     await page.open(base, "#graphics");
     const order = await page.eval(`(() => {

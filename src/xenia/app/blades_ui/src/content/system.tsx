@@ -12,7 +12,7 @@ import { Check, NextLaunchNote, Options, TextField, Value, type Option } from ".
 import { Aside, PaneAction } from "./parts";
 import { showToast } from "../ui/toast";
 import { dashboard } from "./dashboard";
-import type { ChannelSkin } from "../ui/theme";
+import type { CardSkin } from "../ui/theme";
 import { t } from "../i18n";
 
 const LOG_LEVELS: Option[] = [
@@ -69,9 +69,9 @@ const PRIVACY_SECURITY_SETTINGS = "x-apple.systempreferences:com.apple.preferenc
 
 const folderValue = (v: unknown) => (String(v) ? t("folder.custom") : t("folder.default"));
 
-export function system(state: NativeState, channels?: ChannelSkin): BladeDef {
+export function system(state: NativeState, cards?: CardSkin): BladeDef {
   // The dashboard's own settings first, then the console's.
-  const dashboardRows = dashboard(state, channels).menu.map((item, index) =>
+  const dashboardRows = dashboard(state, cards).menu.map((item, index) =>
     index === 0 ? { ...item, section: t("dashboard.section") } : item
   );
   return {

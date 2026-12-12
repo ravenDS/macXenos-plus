@@ -127,7 +127,7 @@ class Page {
   async open(base, hash = "") {
     await this.call("Page.navigate", { url: "about:blank" });
     await this.call("Page.navigate", { url: `${base}/${hash}` });
-    // The blades, or under Experience its start screen.
+    // The blades, or under Experience, Kinetic or Subway their frame.
     const rendered = () => this.eval("!!document.querySelector('.deck .blade, .xp-frame')");
     try {
       await waitFor(rendered, "the blades to render", 30000);

@@ -135,3 +135,13 @@ export function KineticBackdrop() {
     </div>
   );
 }
+
+/* ==========================================================================
+   The Subway theme's ground, as the console's 2011 dashboard lit its own:
+   grey, darker overhead, lightest a little below the middle, darkening
+   again toward the foot. One gradient (subway.css): one paint.
+   ========================================================================== */
+
+export function SubwayBackdrop() {
+  return <div className="xp-backdrop subway-ground" aria-hidden="true" />;
+}

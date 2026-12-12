@@ -6,7 +6,9 @@ import { inApp, send } from "../native";
 
      d-pad / left stick   arrow keys, repeating while held
      A  B  X  Y           a  b  x  y
-     LB  RB               change blade (← →), even inside a sub-menu's pane
+     LB  RB               change blade (← →), even inside a sub-menu's pane;
+                          they carry Page Up and Page Down as their code, which
+                          Subway reads as its page keys (subway-deck.tsx)
      Guide                hides the dashboard, from anywhere
 
    One source feeds it: in the app, the app, which reads the emulator's
@@ -47,8 +49,9 @@ function press(button: Button) {
   if (button === "lb" || button === "rb") {
     if (document.documentElement.dataset.submenu === "on") press("b");
   }
+  const code = button === "lb" ? "PageUp" : button === "rb" ? "PageDown" : "";
   const target = (document.activeElement as HTMLElement | null) ?? document.body;
-  target.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  target.dispatchEvent(new KeyboardEvent("keydown", { key, code, bubbles: true, cancelable: true }));
 }
 
 type Held = { since: number; last: number };

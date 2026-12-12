@@ -16,7 +16,7 @@ import { Achievements } from "./achievements";
 import { ManageContent } from "./manage-content";
 import { GamePatches } from "./game-patches";
 import { getNative, send, SHOWN_EVENT, type NativeState } from "../native";
-import { gameLibraryRow } from "../content/home";
+import { GAME_LIBRARY, gameLibraryRow } from "../content/home";
 import { AllGames, GAME_OPTIONS_EVENT, openAllGames, sorted } from "./all-games";
 import { closeSubBlade } from "./sub-blade";
 import { t } from "../i18n";
@@ -80,7 +80,7 @@ const ROW_CHANNELS: Record<string, ChannelId> = { home: "home", profiles: "profi
 
 /** The game library's blade (home.tsx), no card of its own: its screen
     shows a game's options, asked for with X in All games. */
-const LIBRARY = "games";
+const LIBRARY = GAME_LIBRARY;
 
 /** A settings blade's card picture. */
 const BLADE_GLYPHS: Record<string, GlyphName> = {
@@ -540,11 +540,12 @@ function DeckDefs() {
 
 // --- The legend ---------------------------------------------------------------------
 
-type DeckLegendEntry = { button: FaceButton; label: string; onClick?: () => void };
+export type DeckLegendEntry = { button: FaceButton; label: string; onClick?: () => void };
 
-/** The legend as the 2008 dashboard set it: face buttons in a row along the bottom,
-    and on the cards the keys that change channel. */
-function DeckLegend({ entries, channels }: { entries: DeckLegendEntry[]; channels: boolean }) {
+/** The legend as the 2008 dashboard set it: face buttons in a row along the
+    bottom, then the keys that change channel (or, under Subway, page) where
+    they do. Subway's legend is this one too (subway-deck.tsx). */
+export function DeckLegend({ entries, hint }: { entries: DeckLegendEntry[]; hint?: { keys: string[]; label: string } }) {
   return (
     <div className="xp-legend">
       {entries.map((entry) => {
@@ -572,18 +573,21 @@ function DeckLegend({ entries, channels }: { entries: DeckLegendEntry[]; channel
           </span>
         );
       })}
-      {channels ? (
+      {hint ? (
         <span className="legend-hint xp-legend-hint">
-          <kbd className="legend-key">↑</kbd>
-          <kbd className="legend-key">↓</kbd>
-          {t("legend.changeChannel")}
+          {hint.keys.map((key) => (
+            <kbd key={key} className="legend-key">
+              {key}
+            </kbd>
+          ))}
+          {hint.label}
         </span>
       ) : null}
     </div>
   );
 }
 
-function HideMenu() {
+export function HideMenu() {
   return (
     <button type="button" className="xp-hide legend-toggle" onClick={() => send({ op: "close" })}>
       {t("legend.hideMenu")}
@@ -592,8 +596,9 @@ function HideMenu() {
   );
 }
 
-/** The signed-in player, at the top right, as the 2008 dashboard showed them. */
-function Player({ state }: { state: NativeState }) {
+/** The signed-in player, at the top right, as the 2008 dashboard showed
+    them (and Subway, smaller). */
+export function Player({ state }: { state: NativeState }) {
   const player =
     state.profiles.find((profile) => profile.slot === 0) ?? state.profiles.find((profile) => profile.slot >= 0);
   if (!player) return null;
@@ -1072,7 +1077,10 @@ export function ChannelDeck({ blades, state, look }: { blades: BladeDef[]; state
         ) : null}
 
         <footer className="xp-foot">
-          <DeckLegend entries={legend} channels={!screen} />
+          <DeckLegend
+            entries={legend}
+            hint={screen ? undefined : { keys: ["↑", "↓"], label: t("legend.changeChannel") }}
+          />
           {(screenBlade ?? blades[0])?.tray ? (
             <span className="xp-tray">
               <TrayPill tray={(screenBlade ?? blades[0]).tray!} />

@@ -3,7 +3,9 @@
    dashboard laid out its menus (channel-deck.tsx), by day or night
    (data-skin="experience" beside data-theme). Kinetic lays them out the same
    way: everything here applies to it too, and kinetic.css, after this
-   file, changes what its 2010 dashboard drew differently.
+   file, changes what its 2010 dashboard drew differently. Subway takes the
+   frame, the legend, the player and the sub-blades' shape from here
+   (subway.css draws the rest).
 
      the ground    a green sky lit white toward the right, over a grey floor
                    (channel-backdrop.tsx)
@@ -18,7 +20,7 @@
 
 @layer components {
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) {
   --u: min(1vw, 1.7778vh);
   /* Experience's own curve for everything that moves on the start screen. */
   --xp-ease: cubic-bezier(0.65, 0, 0.35, 1);
@@ -67,7 +69,7 @@
   --field: #9ccb3a;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"])[data-theme="dark"] {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"])[data-theme="dark"] {
   --xp-sky-a: #0b1408;
   --xp-sky-b: #16260f;
   --xp-sky-c: #22371a;
@@ -804,8 +806,8 @@
    One set of tones for every panel, whatever blade or sub-blade it is:
    white ink on slate, a lime cursor. */
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .xp-screen,
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade[data-tone][data-side] {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .xp-screen,
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade[data-tone][data-side] {
   --b-hi: #75879f;
   --b-base: #56667f;
   --b-lo: #2c3647;
@@ -826,8 +828,8 @@
   --hl-drop: rgba(0, 0, 0, 0.25);
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"])[data-theme="dark"] .xp-screen,
-:root:is([data-skin="experience"], [data-skin="kinetic"])[data-theme="dark"] .subblade[data-tone][data-side] {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"])[data-theme="dark"] .xp-screen,
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"])[data-theme="dark"] .subblade[data-tone][data-side] {
   --b-hi: #3a4556;
   --b-base: #262e3b;
   --b-lo: #0f131a;
@@ -842,12 +844,12 @@
 }
 
 /* Rows divided by fine light lines, the cursor a lime bar with white ink. */
-:root:is([data-skin="experience"], [data-skin="kinetic"]) :is(.xp-screen, .subblade) .menu-item::after {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) :is(.xp-screen, .subblade) .menu-item::after {
   border-top-color: rgba(255, 255, 255, 0.3);
   border-bottom-color: transparent;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) :is(.xp-screen, .subblade) .menu-row[data-focused="true"] {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) :is(.xp-screen, .subblade) .menu-row[data-focused="true"] {
   border-color: rgba(255, 255, 255, 0.35);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, transparent 50%),
@@ -857,23 +859,23 @@
   text-shadow: 0 1px 2px rgba(30, 60, 0, 0.6);
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) :is(.xp-screen, .subblade) .menu-row[data-focused="true"] .menu-value {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) :is(.xp-screen, .subblade) .menu-row[data-focused="true"] .menu-value {
   color: rgba(255, 255, 255, 0.9);
 }
 
 /* Chosen options and a pane's action take the same lime. */
-:root:is([data-skin="experience"], [data-skin="kinetic"]) :is(.xp-screen, .subblade) .pref-option[aria-checked="true"],
-:root:is([data-skin="experience"], [data-skin="kinetic"]) :is(.xp-screen, .subblade) .pane-button:not(.pane-button--quiet) {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) :is(.xp-screen, .subblade) .pref-option[aria-checked="true"],
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) :is(.xp-screen, .subblade) .pane-button:not(.pane-button--quiet) {
   color: #fff;
   text-shadow: 0 1px 2px rgba(30, 60, 0, 0.6);
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) :is(.xp-screen, .subblade) .pref-option {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) :is(.xp-screen, .subblade) .pref-option {
   border-color: rgba(255, 255, 255, 0.4);
 }
 
 /* The pane's feature spot and its divider sit on slate too. */
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .xp-screen .menu-feature {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .xp-screen .menu-feature {
   border-bottom-color: rgba(255, 255, 255, 0.24);
   box-shadow: none;
 }
@@ -882,15 +884,15 @@
    No sheet sliding in from the side and no tab: a slate panel fades in
    over the dimmed dashboard, the title above its list. */
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade-layer {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade-layer {
   --sub-w: min(84%, calc(var(--u) * 84));
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade-dim {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade-dim {
   background: rgba(10, 20, 4, 0.5);
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade {
   --bow: 0px;
   --field-inset: 0px;
   --pad: calc(var(--u) * 2.4);
@@ -900,21 +902,21 @@
     opacity var(--fade) ease;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade-layer[data-entered] .subblade {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade-layer[data-entered] .subblade {
   opacity: 1;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade .subblade-shadow {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade .subblade-shadow {
   filter: drop-shadow(0 calc(var(--u) * 0.6) calc(var(--u) * 2.4) rgba(0, 0, 0, 0.4));
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade .subblade-skin,
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade .subblade-inner {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade .subblade-skin,
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade .subblade-inner {
   left: 0;
   right: 0;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade .subblade-skin.blade-skin {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade .subblade-skin.blade-skin {
   border-radius: calc(var(--u) * 0.5);
   background:
     radial-gradient(60% 45% at 78% 34%, rgba(255, 255, 255, 0.1), transparent 70%),
@@ -923,40 +925,40 @@
   animation: none;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade .subblade-skin.blade-skin::before,
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade .subblade-skin.blade-skin::after {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade .subblade-skin.blade-skin::before,
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade .subblade-skin.blade-skin::after {
   display: none;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade-tab {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade-tab {
   display: none;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade .blade-head,
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade .blade-legend {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade .blade-head,
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade .blade-legend {
   background: none;
   box-shadow: none;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade .blade-head {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade .blade-head {
   color: var(--b-title);
   text-shadow: var(--b-title-shadow);
 }
 
 /* The metal sub-blade (Game Folders) is a panel like the rest: its rows
    drop their glow lines. */
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade[data-tone="metal"] .menu-row[data-focused="true"]::before,
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade[data-tone="metal"] .menu-row[data-focused="true"]::after {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade[data-tone="metal"] .menu-row[data-focused="true"]::before,
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade[data-tone="metal"] .menu-row[data-focused="true"]::after {
   display: none;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade[data-tone="metal"] .subblade-item + .subblade-item {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade[data-tone="metal"] .subblade-item + .subblade-item {
   border-top-color: rgba(255, 255, 255, 0.3);
   box-shadow: none;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade[data-tone="metal"] .subblade-label,
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade[data-tone="metal"] .subblade-section {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade[data-tone="metal"] .subblade-label,
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade[data-tone="metal"] .subblade-section {
   color: var(--b-ink-soft);
   text-shadow: var(--emboss);
 }
@@ -965,7 +967,7 @@
    The panels take the palette's neutral surfaces and its cursor, as the
    blades do (color-vision.css), so selection never rests on lime alone. */
 
-:root:is([data-skin="experience"], [data-skin="kinetic"])[data-color-vision]:not([data-color-vision="off"]) {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"])[data-color-vision]:not([data-color-vision="off"]) {
   --xp-slate-a: var(--cv-hi);
   --xp-slate-b: var(--cv-base);
   --xp-solid-a: var(--cv-hi);
@@ -973,7 +975,7 @@
   --xp-slate-rim: var(--cv-soft);
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"])[data-color-vision]:not([data-color-vision="off"]) :is(.xp-screen, .subblade[data-tone][data-side]) {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"])[data-color-vision]:not([data-color-vision="off"]) :is(.xp-screen, .subblade[data-tone][data-side]) {
   --b-hi: var(--cv-hi);
   --b-base: var(--cv-base);
   --b-lo: var(--cv-lo);
@@ -991,19 +993,19 @@
   --hl-rim: var(--cv-soft);
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"])[data-color-vision]:not([data-color-vision="off"]) :is(.xp-screen, .subblade) .menu-item::after {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"])[data-color-vision]:not([data-color-vision="off"]) :is(.xp-screen, .subblade) .menu-item::after {
   border-top-color: var(--cv-lo);
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"])[data-color-vision]:not([data-color-vision="off"]) :is(.xp-screen, .subblade) .menu-row[data-focused="true"] .menu-value {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"])[data-color-vision]:not([data-color-vision="off"]) :is(.xp-screen, .subblade) .menu-row[data-focused="true"] .menu-value {
   color: var(--cv-selected-ink);
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"])[data-color-vision]:not([data-color-vision="off"]) :is(.xp-screen, .subblade) .pref-option {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"])[data-color-vision]:not([data-color-vision="off"]) :is(.xp-screen, .subblade) .pref-option {
   border-color: var(--cv-soft);
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"])[data-color-vision]:not([data-color-vision="off"]) :is(.xp-screen, .subblade) .pane-button {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"])[data-color-vision]:not([data-color-vision="off"]) :is(.xp-screen, .subblade) .pane-button {
   color: var(--b-ink);
   text-shadow: none;
 }
@@ -1014,7 +1016,7 @@
    utilities on the sub-blade (inset-y-0) and the narrow-window rules in
    globals.css, which let the blades' scroll areas overflow. */
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade {
   top: calc(50% - var(--u) * 22);
   bottom: calc(50% - var(--u) * 24.5);
   left: 50%;
@@ -1022,7 +1024,7 @@
   transform: translateX(-50%) scale(0.97);
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) .subblade-layer[data-entered] .subblade {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) .subblade-layer[data-entered] .subblade {
   transform: translateX(-50%);
 }
 
@@ -1030,6 +1032,6 @@
   overflow-y: auto;
 }
 
-:root:is([data-skin="experience"], [data-skin="kinetic"]) body {
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) body {
   background: var(--field);
 }
