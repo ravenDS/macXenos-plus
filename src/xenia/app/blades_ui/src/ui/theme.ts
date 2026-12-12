@@ -5,9 +5,9 @@ import { announcePreference } from "./toast";
 
 export type Theme = "light" | "dark";
 
-/** The theme the blades are drawn in (Preferences' "skin"): macXenos' own,
-    or Classic (classic-tab.tsx), each by day or night. */
-export type Skin = "macxenos" | "classic";
+/** The theme the dashboard is drawn in (Preferences' "skin"): macXenos' own,
+    Classic (classic-tab.tsx), or Experience (channel-deck.tsx), each by day or night. */
+export type Skin = "macxenos" | "classic" | "experience";
 
 /**
  * Flips day and night, the Y button's job on the legend (and the Y key). It
@@ -55,8 +55,10 @@ export function useTheme(): Theme {
  * other theme's drawing as it mounts.
  */
 export function useSkin(): Skin {
-  const read = (): Skin =>
-    document.documentElement.dataset.skin === "classic" ? "classic" : "macxenos";
+  const read = (): Skin => {
+    const skin = document.documentElement.dataset.skin;
+    return skin === "classic" || skin === "experience" ? skin : "macxenos";
+  };
   const [skin, setSkin] = useState<Skin>(read);
 
   useEffect(() => {

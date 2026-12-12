@@ -211,6 +211,73 @@ const tests = {
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
   },
 
+  async "Experience lays the blades out as channels of tiles"(page, base) {
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await page.open(base, "#home");
+    await page.eval("localStorage.setItem('macxenos-skin', 'experience')");
+    await page.open(base, "#graphics");
+    const hash = "location.hash";
+    const front = "document.querySelector('.xp-tile[aria-current] .xp-tile-label')?.textContent";
+    const count = "document.querySelector('.xp-tile-count')?.textContent";
+    const screen = "!!document.querySelector('.xp-screen')";
+    const screenRow = "document.querySelector('.xp-screen .menu-row[data-focused=true] span')?.textContent";
+    expect((await page.eval("document.documentElement.dataset.skin")) === "experience", "Experience did not apply");
+    expect(!(await page.eval("!!document.querySelector('.deck')")), "the blades are drawn under Experience");
+    expect((await page.eval("document.querySelector('.xp-channel[aria-current]')?.textContent")) === "Graphics",
+      "#graphics did not open its channel");
+    expect((await page.eval(front)) === "Renderer", `front tile is ${await page.eval(front)}`);
+    expect((await page.eval(count)).startsWith("1 of "), `count reads ${await page.eval(count)}`);
+    // ← → go along the row, and stop at its first tile.
+    await page.key("ArrowRight");
+    expect((await page.eval(front)) === "Refresh rate", `→ went to ${await page.eval(front)}`);
+    expect((await page.eval(count)).startsWith("2 of "), `count reads ${await page.eval(count)}`);
+    await page.key("ArrowLeft");
+    await page.key("ArrowLeft");
+    expect((await page.eval(front)) === "Renderer", `← went to ${await page.eval(front)}`);
+    // ↑ ↓ change channel and wrap round; each channel keeps its place.
+    await page.key("ArrowRight");
+    await page.key("ArrowDown");
+    expect((await page.eval(hash)) === "#controller", `↓ went to ${await page.eval(hash)}`);
+    await page.key("ArrowUp");
+    expect((await page.eval(front)) === "Refresh rate", "Graphics lost its place");
+    await page.key("ArrowUp");
+    await page.key("ArrowUp");
+    expect((await page.eval(hash)) === "#advanced", `↑ from Home went to ${await page.eval(hash)}`);
+    // B goes back to the first channel.
+    await page.key("b");
+    expect((await page.eval(hash)) === "#home", `B went to ${await page.eval(hash)}`);
+    // A opens the settings screen at the tile's row; B comes back to the
+    // tile of the row it left.
+    await page.key("ArrowDown");
+    await page.key("Enter");
+    expect(await page.eval(screen), "A did not open the settings screen");
+    expect((await page.eval(screenRow)) === "Refresh rate", `screen opened at ${await page.eval(screenRow)}`);
+    expect((await page.eval(hash)) === "#graphics", `the screen left its row in ${await page.eval(hash)}`);
+    await page.key("ArrowDown");
+    const left = await page.eval(screenRow);
+    await page.key("b");
+    expect(!(await page.eval(screen)), "B did not leave the settings screen");
+    expect((await page.eval(front)) === left, `back on ${await page.eval(front)}, not ${left}`);
+    // A deep link to a row opens its screen there.
+    await page.open(base, "#system/theme");
+    expect(await page.eval(screen), "#system/theme did not open the settings screen");
+    expect((await page.eval(screenRow)) === "Theme", `screen opened at ${await page.eval(screenRow)}`);
+    // Escape goes back to the tiles, and there hides the dashboard.
+    await page.key("Escape");
+    expect(!(await page.eval(screen)), "Escape did not leave the settings screen");
+    await page.eval("window.webkit = { messageHandlers: { xenia: { postMessage: (m) => (window.sent ??= []).push(m) } } }");
+    await page.key("Escape");
+    const sent = await page.eval("JSON.stringify((window.sent ?? []).map((m) => m.op))");
+    expect(sent.includes("close"), `Escape on the tiles sent ${sent}`);
+    // Y is day and night, and Experience stays.
+    const before = await page.eval("document.documentElement.dataset.theme");
+    await page.key("y");
+    expect((await page.eval("document.documentElement.dataset.theme")) !== before, "Y did not switch style");
+    expect((await page.eval("document.documentElement.dataset.skin")) === "experience", "Y left Experience");
+    await page.eval("localStorage.removeItem('macxenos-skin'); localStorage.removeItem('macxenos-theme')");
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
+  },
+
   async "legends stack B over A"(page, base) {
     await page.open(base, "#graphics");
     const order = await page.eval(`(() => {

@@ -5,9 +5,11 @@ import { buildBlades } from "./content/blades";
 import { useNative } from "./native";
 import { useLanguage } from "./i18n";
 import { BladeDeck } from "./ui/blade-deck";
+import { ChannelDeck } from "./ui/channel-deck";
 import { DashboardBackdrop } from "./ui/dashboard-field";
 import { startGamepad } from "./ui/gamepad";
 import { usePreferences } from "./ui/preferences";
+import { useSkin } from "./ui/theme";
 import { SoundOffer } from "./ui/sound-offer";
 import { UpdateOffer } from "./ui/update-offer";
 
@@ -17,12 +19,14 @@ function App() {
   // language changes, and Home's rows when the game list does.
   const language = useLanguage();
   const { gameList } = usePreferences();
+  // Experience lays the same blades out as channels of tiles (channel-deck.tsx).
+  const experience = useSkin() === "experience";
   const blades = useMemo(() => buildBlades(state, gameList), [state, language, gameList]);
   if (!state.connected) return <DashboardBackdrop />;
   return (
     <>
       <DashboardBackdrop />
-      <BladeDeck blades={blades} />
+      {experience ? <ChannelDeck blades={blades} state={state} /> : <BladeDeck blades={blades} />}
       <SoundOffer />
       <UpdateOffer />
     </>

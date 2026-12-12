@@ -200,8 +200,8 @@ every game (System > Game list).
 Graphics, Controller, Audio, CPU and Profiles carry the settings most people
 change, in player-facing words. System opens with the Dashboard's own look
 and sound (kept in the page's local storage), then the console's settings.
-System > Theme picks the theme, macXenos or Classic, and its style: Match my
-system, Day or Night. Classic keeps macXenos' layout and draws the blades as
+System > Theme picks the theme, macXenos, Classic or Experience, and its style:
+Match my system, Day or Night. Classic keeps macXenos' layout and draws the blades as
 the 2005 dashboard did (`src/ui/classic-tab.tsx`, `src/styles/classic.css`):
 pale metal tabs with a dark outer edge, each throwing its shadow on the next,
 each label on a panel standing out of its tab, set lower and shaded deeper the
@@ -210,8 +210,19 @@ the blade, glassy at its top and where it bends, running into it, and a
 sub-blade's tab drawn the same way; silver drums at the screen's edges; a
 deeper header, a glossy legend, glass on what can be selected, and the
 console's deeper Games green, Xbox LIVE orange and Media blue. At night every
-Classic surface takes Night's tint. Y switches between Day and Night in either
-theme.
+Classic surface takes Night's tint.
+Experience lays the same blades out as the 2008 dashboard laid out its menus
+(`src/ui/channel-deck.tsx`, `src/ui/channel-backdrop.tsx`, `src/styles/experience.css`): a
+green sky over a grey floor; the blades as channels down the top left, the
+current one large and the ones before it smaller above it (↑ ↓, wrapping);
+the channel's rows as a row of tiles receding to the right (← →), the one in
+front with the cursor; the signed-in player at the top right. A on a tile does
+what A does on its row, or opens a settings screen: the blade's own menu on a
+slate panel, its cursor a lime bar, B back to the tiles. Sub-blades open as
+the same panel over the dimmed dashboard. Night darkens the sky, the floor and
+the panels. It is drawn in CSS and SVG of our own, with the blades' glyphs and
+Selawik: none of the console's own art. Y switches between Day and Night in
+every theme.
 System > Color vision offers Off, Red–green, and Blue–yellow palettes. The
 accessible palettes use neutral surfaces, contrasting selection fills and focus outlines,
 and labeled cues in every theme and style. The choice applies immediately

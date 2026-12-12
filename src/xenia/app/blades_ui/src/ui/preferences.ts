@@ -6,9 +6,11 @@ import { AVAILABLE, LOCALES, PSEUDO, setLanguageChoice, t, type LanguageChoice, 
  * root element. layout.tsx's no-flash script reads the same keys before first
  * paint; this store takes over once the page is running.
  *
- *   skin    the theme: "macxenos", the dashboard's own look, or "classic",
+ *   skin    the theme: "macxenos", the dashboard's own look; "classic",
  *           the blades as the console's first dashboard drew them
- *           (data-skin, styles/classic.css and ui/classic-tab.tsx)
+ *           (data-skin, styles/classic.css and ui/classic-tab.tsx); or
+ *           "experience", channels of tiles as its second one laid them out
+ *           (styles/experience.css and ui/channel-deck.tsx)
  *   theme   its style: "system" follows the OS (stored as no key at all,
  *           which is what the site has always done), or a fixed "light"
  *           (Day) / "dark" (Night)
@@ -31,7 +33,7 @@ import { AVAILABLE, LOCALES, PSEUDO, setLanguageChoice, t, type LanguageChoice, 
  */
 
 export type ColorVisionPref = "off" | "red-green" | "blue-yellow";
-export type SkinPref = "macxenos" | "classic";
+export type SkinPref = "macxenos" | "classic" | "experience";
 export type ThemePref = "system" | "light" | "dark";
 export type MotionPref = "fast" | "slow" | "reduced";
 export type BackgroundPref = "shifting" | "still";
@@ -91,7 +93,7 @@ const DEFAULTS: Preferences = {
 
 const ALLOWED: { [K in keyof Preferences]: readonly Preferences[K][] } = {
   language: ["system", ...LOCALES.map((locale) => locale.code), PSEUDO],
-  skin: ["macxenos", "classic"],
+  skin: ["macxenos", "classic", "experience"],
   theme: ["system", "light", "dark"],
   colorVision: ["off", "red-green", "blue-yellow"],
   motion: ["fast", "slow", "reduced"],
@@ -133,7 +135,8 @@ export const PREFERENCE_CHOICES: { [K in ChoicePref]: Choice<K>[] } = {
   // The dashboard's own name, the same in every language.
   skin: [
     { value: "macxenos", label: { raw: "macXenos" } },
-    { value: "classic", label: "pref.skin.classic" }
+    { value: "classic", label: "pref.skin.classic" },
+    { value: "experience", label: { raw: "Experience" } }
   ],
   theme: [
     { value: "system", label: "pref.theme.system", short: "pref.theme.system.short" },
@@ -232,8 +235,8 @@ function apply(prefs: Preferences) {
   const root = document.documentElement;
   root.dataset.theme =
     prefs.theme === "system" ? (systemDark().matches ? "dark" : "light") : prefs.theme;
-  // Classic draws over either style; macXenos' own look has no marker.
-  if (prefs.skin === "classic") root.dataset.skin = "classic";
+  // Classic and Experience draw over either style; macXenos' own look has no marker.
+  if (prefs.skin === "classic" || prefs.skin === "experience") root.dataset.skin = prefs.skin;
   else delete root.dataset.skin;
   root.dataset.colorVision = prefs.colorVision;
   root.dataset.motion = prefs.motion;

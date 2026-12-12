@@ -41,7 +41,7 @@ export function Gamercard({ profile, picture }: { profile: Profile; picture?: st
 }
 
 /** The placeholder gamer picture: a head and shoulders on a dark tile. */
-function GamerPicture() {
+export function GamerPicture() {
   return (
     <svg className="gamercard-picture" viewBox="0 0 64 64" role="img" aria-label={t("profiles.card.picture")}>
       <defs>

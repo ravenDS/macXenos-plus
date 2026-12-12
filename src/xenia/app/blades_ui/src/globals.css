@@ -6,6 +6,7 @@
 @import "./styles/sound-offer.css";
 @import "./styles/sub-blade.css";
 @import "./styles/classic.css";
+@import "./styles/experience.css";
 @import "./styles/color-vision.css";
 
 /* In the app the deck carries seven blades in a game window, not five on a
