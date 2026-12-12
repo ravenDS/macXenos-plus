@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "テーマとスタイル",
   "dashboard.skin.detail": "macXenos はダッシュボード本来の外観です。クラシックでは、本体の最初のダッシュボードと同じようにブレードを描きます。Experience では、本体の 2 番目のダッシュボードと同じように、タイルのチャンネルとして並べます。",
   "channel.tileCount": "{index}/{count}",
+  "channel.home": "ホーム",
+  "channel.settings": "設定",
   "dashboard.theme.detail": "Macのライト/ダークの設定に合わせるか、どちらかを選びます。Yでも切り替えられます。",
   "dashboard.animation": "アニメーション",
   "dashboard.animation.speed": "速度",

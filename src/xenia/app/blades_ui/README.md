@@ -213,16 +213,18 @@ console's deeper Games green, Xbox LIVE orange and Media blue. At night every
 Classic surface takes Night's tint.
 Experience lays the same blades out as the 2008 dashboard laid out its menus
 (`src/ui/channel-deck.tsx`, `src/ui/channel-backdrop.tsx`, `src/styles/experience.css`): a
-green sky over a grey floor; the blades as channels down the top left, the
-current one large and the ones before it smaller above it (↑ ↓, wrapping);
-the channel's rows as a row of tiles receding to the right (← →), the one in
-front with the cursor; the signed-in player at the top right. A on a tile does
-what A does on its row, or opens a settings screen: the blade's own menu on a
-slate panel, its cursor a lime bar, B back to the tiles. Sub-blades open as
-the same panel over the dimmed dashboard. Night darkens the sky, the floor and
-the panels. It is drawn in CSS and SVG of our own, with the blades' glyphs and
-Selawik: none of the console's own art. Y switches between Day and Night in
-every theme.
+green sky over a grey floor, and three channels down the top left, Home at the
+bottom with Profiles and Settings above it (↑ ↓). Home and Profiles hold their
+blades' rows as cards; Settings holds a card for each of the other blades. The
+cards recede to the right in the console's own perspective (← →), the one in
+front with the cursor, its glossy picture popping forward then floating; the
+row follows the cursor frame by frame, so holding a direction glides. A on a
+card does what A does on its row, or opens a settings screen: a blade's own
+menu on a slate panel, its cursor a lime bar, B back to the card. Sub-blades
+open as the same panel over the dimmed dashboard. Night darkens the sky, the
+floor and the panels. It is drawn in CSS and SVG of our own, with the blades'
+glyphs and Selawik: none of the console's own art. Y switches between Day and
+Night in every theme.
 System > Color vision offers Off, Red–green, and Blue–yellow palettes. The
 accessible palettes use neutral surfaces, contrasting selection fills and focus outlines,
 and labeled cues in every theme and style. The choice applies immediately

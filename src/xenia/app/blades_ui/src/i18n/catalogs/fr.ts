@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "Thème et style",
   "dashboard.skin.detail": "macXenos est l’apparence propre à ce tableau de bord. Classique dessine les volets comme le premier tableau de bord de la console. Experience les dispose en chaînes de vignettes, comme son deuxième tableau de bord.",
   "channel.tileCount": "{index} sur {count}",
+  "channel.home": "Accueil",
+  "channel.settings": "Paramètres",
   "dashboard.theme.detail": "Suivez le réglage clair ou sombre de votre Mac, ou choisissez-en un. Y permet aussi de basculer.",
   "dashboard.animation": "Animation",
   "dashboard.animation.speed": "Vitesse",

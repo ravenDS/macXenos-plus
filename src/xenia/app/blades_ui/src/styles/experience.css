@@ -22,22 +22,29 @@
   --xp-ease: cubic-bezier(0.65, 0, 0.35, 1);
   --xp-move: 480ms;
 
-  --xp-sky-a: #3c7d0e;
-  --xp-sky-b: #79b814;
-  --xp-sky-c: #acd51a;
-  --xp-sky-d: #d4ec5a;
-  --xp-glow: rgba(255, 255, 255, 0.96);
-  --xp-floor-near: #e3e4e6;
-  --xp-floor-mid: #c4c6c9;
-  --xp-floor-far: #9a9da2;
+  /* Deep green overhead to vivid lime, and a yellow white glow on the
+     horizon, over a cool grey floor, as the console's default theme. */
+  --xp-sky-a: #165000;
+  --xp-sky-b: #3f9205;
+  --xp-sky-c: #86c617;
+  --xp-sky-d: #c2e632;
+  --xp-glow: rgba(252, 255, 176, 0.98);
+  --xp-floor-near: #d5dee4;
+  --xp-floor-mid: #a9b4bb;
+  --xp-floor-far: #5f696f;
   --xp-ripple: #ffffff;
 
-  --xp-tile-hi: #e2f55c;
-  --xp-tile-mid: #a9db1f;
-  --xp-tile-lo: #5d9f0c;
-  --xp-tile-edge: #3f7a06;
-  --xp-tile-fog: #eef6dc;
-  --xp-reflect: rgba(255, 255, 255, 0.16);
+  /* The card's green, sampled down the console's own card art: yellow
+     green at the top under a white glow, deep lime at the foot. */
+  --xp-card-a: #c6dc33;
+  --xp-card-b: #b9d534;
+  --xp-card-c: #a6cb1f;
+  --xp-card-d: #87c00f;
+  --xp-card-e: #77b901;
+  --xp-card-glow: rgba(248, 250, 178, 0.95);
+  --xp-card-rim: rgba(236, 236, 40, 0.9);
+  --xp-card-fog: #eef6dc;
+  --xp-reflect: rgba(0, 0, 0, 0.3);
 
   --xp-channel: #ffffff;
   --xp-channel-shadow: 0 2px 6px rgba(20, 50, 0, 0.45);
@@ -64,17 +71,20 @@
   --xp-sky-c: #22371a;
   --xp-sky-d: #2f4a1f;
   --xp-glow: rgba(150, 200, 90, 0.32);
-  --xp-floor-near: #34373b;
-  --xp-floor-mid: #24262a;
-  --xp-floor-far: #141518;
+  --xp-floor-near: #343a3e;
+  --xp-floor-mid: #23282b;
+  --xp-floor-far: #121517;
   --xp-ripple: #b8d890;
 
-  --xp-tile-hi: #8fc22a;
-  --xp-tile-mid: #4f8c12;
-  --xp-tile-lo: #2a5507;
-  --xp-tile-edge: #183603;
-  --xp-tile-fog: #16210f;
-  --xp-reflect: rgba(255, 255, 255, 0.08);
+  --xp-card-a: #6f9a14;
+  --xp-card-b: #66920f;
+  --xp-card-c: #557f0a;
+  --xp-card-d: #416a05;
+  --xp-card-e: #345a02;
+  --xp-card-glow: rgba(200, 230, 120, 0.45);
+  --xp-card-rim: rgba(190, 220, 60, 0.55);
+  --xp-card-fog: #16210f;
+  --xp-reflect: rgba(0, 0, 0, 0.2);
 
   --xp-channel-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
   --xp-count: #9aa197;
@@ -115,16 +125,17 @@
    right. */
 .xp-sky {
   background:
-    radial-gradient(120% 90% at 0% 0%, var(--xp-sky-a) 0%, transparent 62%),
-    linear-gradient(168deg, var(--xp-sky-a) 0%, var(--xp-sky-b) 26%, var(--xp-sky-c) 52%, var(--xp-sky-d) 74%);
+    radial-gradient(110% 80% at 0% 0%, var(--xp-sky-a) 0%, transparent 60%),
+    radial-gradient(70% 55% at 100% 0%, color-mix(in srgb, var(--xp-sky-a) 80%, transparent) 0%, transparent 70%),
+    linear-gradient(176deg, var(--xp-sky-a) 0%, var(--xp-sky-b) 20%, var(--xp-sky-c) 42%, var(--xp-sky-d) 60%);
 }
 
 /* The white light on the horizon, right of centre. */
 .xp-glow {
   --xp-glow-half: color-mix(in srgb, var(--xp-glow) 52%, transparent);
   background:
-    radial-gradient(42% 30% at 76% 50%, var(--xp-glow) 0%, var(--xp-glow-half) 38%, transparent 72%),
-    radial-gradient(70% 22% at 60% 52%, var(--xp-glow-half) 0%, transparent 70%);
+    radial-gradient(40% 26% at 72% 50%, var(--xp-glow) 0%, var(--xp-glow-half) 40%, transparent 74%),
+    radial-gradient(80% 18% at 55% 53%, var(--xp-glow-half) 0%, transparent 72%);
 }
 
 /* With Background set to shifting, the bubbles drift: one slow transform
@@ -328,22 +339,24 @@
   height: 100%;
 }
 
-/* --- Tiles --------------------------------------------------------------------
-   One tile per row of the channel's blade. Each sits where the front
-   tile would sit, moved and scaled into place by channel-deck.tsx (tileStyle),
-   so going along the row is one transition of transforms. */
+/* --- Cards ------------------------------------------------------------------
+   One card per row of a channel's blade, or per settings blade. Each sits
+   where the front card would sit, moved and scaled into its place in the
+   console's perspective by channel-deck.tsx (placeCard) on every frame the
+   row moves: no transitions here. Its reflection on the floor is a second
+   drawing of its face, flipped under it. */
 
-.xp-tiles {
+.xp-cards {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.xp-tiles[data-direction="down"] {
+.xp-cards[data-direction="down"] {
   animation: xp-channel-down var(--xp-move) var(--xp-ease);
 }
 
-.xp-tiles[data-direction="up"] {
+.xp-cards[data-direction="up"] {
   animation: xp-channel-up var(--xp-move) var(--xp-ease);
 }
 
@@ -361,107 +374,241 @@
   }
 }
 
-.xp-tile {
+/* The card: 420 x 320 at 1280 x 720, its bottom left corner at (96, 570),
+   as the console set its front one. */
+.xp-card {
   position: absolute;
   left: calc(var(--u) * 7.5);
-  top: calc(var(--u) * 19.4);
-  width: calc(var(--u) * 32.7);
+  top: calc(var(--u) * 19.53);
+  width: calc(var(--u) * 32.81);
   height: calc(var(--u) * 25);
   display: block;
   padding: 0;
   border: 0;
-  border-radius: calc(var(--u) * 0.3);
-  overflow: hidden;
+  background: none;
   color: #fff;
   font: inherit;
   text-align: left;
   text-decoration: none;
   transform-origin: 0 0;
+  visibility: hidden;
   pointer-events: auto;
   cursor: pointer;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, transparent 34%),
-    linear-gradient(158deg, var(--xp-tile-hi) 0%, var(--xp-tile-mid) 46%, var(--xp-tile-lo) 100%);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    inset 0 calc(var(--u) * -1.2) calc(var(--u) * 1.6) -1px color-mix(in srgb, var(--xp-tile-edge) 70%, transparent);
-  -webkit-box-reflect: below calc(var(--u) * 0.3) linear-gradient(transparent 78%, var(--xp-reflect));
-  transition:
-    transform var(--xp-move) var(--xp-ease),
-    opacity var(--xp-move) var(--xp-ease);
 }
 
-.xp-tile:focus-visible {
+.xp-card:focus-visible {
   outline: none;
 }
 
-.xp-tile[data-far] {
-  visibility: hidden;
-  -webkit-box-reflect: none;
+.xp-card-face,
+.xp-card-mirror {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(var(--u) * 0.6);
+  background:
+    radial-gradient(46% 38% at 56% 0%, var(--xp-card-glow) 0%, color-mix(in srgb, var(--xp-card-glow) 40%, transparent) 46%, transparent 100%),
+    linear-gradient(180deg, var(--xp-card-a) 0%, var(--xp-card-b) 9%, var(--xp-card-c) 44%, var(--xp-card-d) 69%, var(--xp-card-e) 100%);
+  box-shadow:
+    inset 0 1px 0 var(--xp-card-rim),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14);
 }
 
-/* Rings and bubbles in the tile's own green, as the theme printed on its
-   tiles. */
-.xp-tile-sheen {
-  /* A stop at 0 starts where the one before it ended (CSS clamps it), so
-     each ring is a hard-edged band. */
-  --ring: rgba(255, 255, 255, 0.15);
-  --ring-faint: rgba(255, 255, 255, 0.08);
+/* The reflection: the face again, flipped about the card's bottom edge and
+   fading as it leaves it. */
+.xp-card-mirror {
+  top: calc(100% + var(--u) * 0.3);
+  bottom: auto;
+  height: 100%;
+  transform: scaleY(-1);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 62%, var(--xp-reflect) 100%);
+  mask-image: linear-gradient(to bottom, transparent 62%, var(--xp-reflect) 100%);
+  pointer-events: none;
+}
+
+/* Rings and bubbles in the card's own green, gathered toward its edges, as
+   the theme printed on its cards. A stop at 0 starts where the one before
+   it ended (CSS clamps it), so each ring is a hard-edged band. */
+.xp-card-sheen {
+  --ring: rgba(240, 255, 170, 0.2);
+  --ring-faint: rgba(240, 255, 170, 0.1);
   position: absolute;
   inset: 0;
   background:
     radial-gradient(
-      circle at 84% 22%,
-      transparent calc(var(--u) * 2),
-      var(--ring) 0 calc(var(--u) * 2.2),
-      transparent 0 calc(var(--u) * 3),
-      var(--ring) 0 calc(var(--u) * 3.16),
-      transparent 0 calc(var(--u) * 4.1),
-      var(--ring-faint) 0 calc(var(--u) * 4.24),
+      circle at 9% 28%,
+      transparent calc(var(--u) * 1.5),
+      var(--ring) 0 calc(var(--u) * 1.7),
+      transparent 0 calc(var(--u) * 2.4),
+      var(--ring-faint) 0 calc(var(--u) * 2.56),
       transparent 0
     ),
     radial-gradient(
-      circle at 12% 78%,
-      transparent calc(var(--u) * 1.3),
-      var(--ring) 0 calc(var(--u) * 1.46),
-      transparent 0 calc(var(--u) * 2.1),
-      var(--ring-faint) 0 calc(var(--u) * 2.22),
+      circle at 4% 92%,
+      transparent calc(var(--u) * 2.2),
+      var(--ring) 0 calc(var(--u) * 2.4),
+      transparent 0 calc(var(--u) * 3.3),
+      var(--ring-faint) 0 calc(var(--u) * 3.44),
       transparent 0
     ),
-    radial-gradient(circle at 64% 70%, var(--ring-faint) calc(var(--u) * 0.7), transparent 0),
-    radial-gradient(circle at 30% 18%, var(--ring) calc(var(--u) * 0.45), transparent 0),
-    radial-gradient(circle at 92% 62%, var(--ring-faint) calc(var(--u) * 0.9), transparent 0),
-    radial-gradient(circle at 46% 92%, var(--ring-faint) calc(var(--u) * 0.35), transparent 0);
+    radial-gradient(
+      circle at 93% 22%,
+      transparent calc(var(--u) * 1),
+      var(--ring) 0 calc(var(--u) * 1.16),
+      transparent 0 calc(var(--u) * 1.7),
+      var(--ring-faint) 0 calc(var(--u) * 1.82),
+      transparent 0
+    ),
+    radial-gradient(circle at 96% 70%, var(--ring-faint) calc(var(--u) * 1.1), transparent 0),
+    radial-gradient(circle at 22% 55%, var(--ring-faint) calc(var(--u) * 0.5), transparent 0),
+    radial-gradient(circle at 86% 88%, var(--ring) calc(var(--u) * 0.35), transparent 0),
+    radial-gradient(circle at 15% 8%, var(--ring) calc(var(--u) * 0.3), transparent 0);
   pointer-events: none;
 }
 
-.xp-tile-art {
+/* The picture, and under it its reflection on the card's own surface. */
+.xp-card-art {
   position: absolute;
   left: 0;
   right: 0;
-  top: calc(var(--u) * 3.6);
-  display: flex;
-  justify-content: center;
+  top: calc(var(--u) * 3);
+  height: calc(var(--u) * 16.5);
   pointer-events: none;
 }
 
-/* The glyph large and white, as the dashboard's tiles drew theirs. */
-.xp-tile-art .glyph {
+.xp-card-icon,
+.xp-card-icon-reflection {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.xp-card-icon {
+  top: 0;
+}
+
+.xp-card-icon-reflection {
+  top: calc(var(--u) * 10.9);
+  transform: scaleY(-1);
+  opacity: 0.24;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 45%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 45%, #000 100%);
+}
+
+/* Glyphs large and glossy, as the dashboard's card icons were: white over
+   lime, a bright arc across the top, a soft shadow on the card. */
+.xp-card-art .glyph {
   width: calc(var(--u) * 11.5);
   height: calc(var(--u) * 11.5);
-  filter: drop-shadow(0 calc(var(--u) * 0.25) calc(var(--u) * 0.3) rgba(30, 70, 0, 0.45));
+  fill: url(#xp-glyph-fill);
 }
 
-.xp-tile-art img {
-  width: calc(var(--u) * 12.5);
-  height: calc(var(--u) * 12.5);
-  border-radius: calc(var(--u) * 0.4);
-  object-fit: cover;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 calc(var(--u) * 0.4) calc(var(--u) * 1.2) rgba(0, 0, 0, 0.4);
+.xp-card-icon .glyph {
+  filter: drop-shadow(0 calc(var(--u) * 0.3) calc(var(--u) * 0.35) rgba(30, 60, 0, 0.42));
+}
+
+.xp-card-art .glyph-gloss {
+  fill: #fff;
+  opacity: 0.55;
+}
+
+.xp-card-art .glyph-gloss .glyph-cut,
+.xp-card-art .glyph-gloss .glyph-cut-line {
+  fill: transparent;
+  stroke: transparent;
+}
+
+.xp-glyph-stop-a {
+  stop-color: #ffffff;
+}
+
+.xp-glyph-stop-b {
+  stop-color: #f1f4e6;
+}
+
+.xp-glyph-stop-c {
+  stop-color: #d3e27a;
+}
+
+.xp-glyph-stop-d {
+  stop-color: #bcdc18;
+}
+
+.xp-card-image {
+  position: relative;
+  display: block;
+  width: calc(var(--u) * 11.5);
+  height: calc(var(--u) * 11.5);
+  border-radius: calc(var(--u) * 0.5);
+  overflow: hidden;
   background: #111;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 calc(var(--u) * 0.4) calc(var(--u) * 1.2) rgba(20, 50, 0, 0.45);
 }
 
-.xp-tile-text {
+.xp-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The same glossy arc over a game's picture. */
+.xp-card-image::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(140% 70% at 30% -18%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.16) 62%, transparent 63%);
+}
+
+/* The card in front: its picture pops forward, then floats, as the
+   console's focused card did (its Focus and FocusLoop timelines, at 30
+   frames a second). The reflection floats the other way. */
+.xp-card[aria-current="true"] .xp-card-icon {
+  animation:
+    xp-icon-focus 430ms var(--xp-ease),
+    xp-icon-float 2130ms ease-in-out 430ms infinite alternate;
+}
+
+.xp-card[aria-current="true"] .xp-card-icon-reflection {
+  animation: xp-icon-float-reflected 2130ms ease-in-out 430ms infinite alternate;
+}
+
+@keyframes xp-icon-focus {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+  }
+  72% {
+    transform: scale(0.96);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes xp-icon-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(var(--u) * -0.7));
+  }
+}
+
+@keyframes xp-icon-float-reflected {
+  from {
+    transform: scaleY(-1) translateY(0);
+  }
+  to {
+    transform: scaleY(-1) translateY(calc(var(--u) * -0.7));
+  }
+}
+
+.xp-card-text {
   position: absolute;
   left: calc(var(--u) * 1.6);
   right: calc(var(--u) * 1.6);
@@ -472,7 +619,7 @@
   pointer-events: none;
 }
 
-.xp-tile-label {
+.xp-card-label {
   overflow: hidden;
   font-size: max(12px, calc(var(--u) * 1.95));
   line-height: 1.15;
@@ -480,26 +627,25 @@
   white-space: nowrap;
 }
 
-.xp-tile-value {
+.xp-card-value {
   overflow: hidden;
   font-size: max(10px, calc(var(--u) * 1.25));
   line-height: 1.2;
-  opacity: 0.88;
+  opacity: 0.9;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* Tiles further back sit in the sky's haze (--fog, set per tile). */
-.xp-tile-fog {
+/* Cards further back sit in the sky's haze (--fog, set per card). */
+.xp-card-fog {
   position: absolute;
   inset: 0;
-  background: var(--xp-tile-fog);
+  background: var(--xp-card-fog);
   opacity: var(--fog, 0);
-  transition: opacity var(--xp-move) var(--xp-ease);
   pointer-events: none;
 }
 
-.xp-tile-count {
+.xp-card-count {
   position: absolute;
   left: calc(var(--u) * 7.5);
   top: calc(var(--u) * 45.3);

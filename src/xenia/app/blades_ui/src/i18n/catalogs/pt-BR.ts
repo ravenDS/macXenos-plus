@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "Tema e estilo",
   "dashboard.skin.detail": "macXenos é a aparência própria do painel. Clássico desenha as abas como o primeiro painel do console. Experience as organiza em canais de blocos, como o segundo painel do console.",
   "channel.tileCount": "{index} de {count}",
+  "channel.home": "Início",
+  "channel.settings": "Configurações",
   "dashboard.theme.detail": "Siga o ajuste claro ou escuro do seu Mac, ou escolha um. Y também alterna entre eles.",
   "dashboard.animation": "Animação",
   "dashboard.animation.speed": "Velocidade",

@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "테마 및 스타일",
   "dashboard.skin.detail": "macXenos는 대시보드 고유의 모양입니다. 클래식은 콘솔 첫 대시보드처럼 블레이드를 그립니다. Experience는 콘솔의 두 번째 대시보드처럼 타일 채널로 배치합니다.",
   "channel.tileCount": "{index}/{count}",
+  "channel.home": "홈",
+  "channel.settings": "설정",
   "dashboard.theme.detail": "Mac의 라이트 또는 다크 설정을 따르거나 하나를 선택하십시오. Y를 눌러 전환할 수도 있습니다.",
   "dashboard.animation": "애니메이션",
   "dashboard.animation.speed": "속도",

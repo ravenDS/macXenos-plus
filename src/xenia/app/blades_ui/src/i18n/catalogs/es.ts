@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "Tema y estilo",
   "dashboard.skin.detail": "macXenos es el aspecto propio del panel. Clásico dibuja las pestañas como lo hacía el primer panel de la consola. Experience las dispone como canales de mosaicos, como lo hacía su segundo panel.",
   "channel.tileCount": "{index} de {count}",
+  "channel.home": "Inicio",
+  "channel.settings": "Configuración",
   "dashboard.theme.detail": "Sigue el modo claro u oscuro de tu Mac, o elige uno. Y también alterna entre ellos.",
   "dashboard.animation": "Animación",
   "dashboard.animation.speed": "Velocidad",

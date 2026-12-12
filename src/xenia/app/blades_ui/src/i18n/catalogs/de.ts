@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "Design und Erscheinungsbild",
   "dashboard.skin.detail": "macXenos ist das eigene Aussehen des Dashboards. Klassisch zeichnet die Blades wie das erste Dashboard der Konsole. Experience ordnet sie als Kanäle aus Kacheln an, wie das zweite Dashboard der Konsole.",
   "channel.tileCount": "{index} von {count}",
+  "channel.home": "Start",
+  "channel.settings": "Einstellungen",
   "dashboard.theme.detail": "Folgt dem hellen oder dunklen Erscheinungsbild Ihres Mac, oder wählen Sie eines fest aus. Auch Y wechselt zwischen beiden.",
   "dashboard.animation": "Animation",
   "dashboard.animation.speed": "Tempo",

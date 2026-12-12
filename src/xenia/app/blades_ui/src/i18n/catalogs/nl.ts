@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "Thema en stijl",
   "dashboard.skin.detail": "macXenos is het eigen uiterlijk van het dashboard. Klassiek tekent de blades zoals het eerste dashboard van de console. Experience zet ze als kanalen met tegels neer, zoals het tweede dashboard van de console.",
   "channel.tileCount": "{index} van {count}",
+  "channel.home": "Start",
+  "channel.settings": "Instellingen",
   "dashboard.theme.detail": "Volg de lichte of donkere instelling van je Mac, of kies er een. Y wisselt er ook tussen.",
   "dashboard.animation": "Animatie",
   "dashboard.animation.speed": "Snelheid",

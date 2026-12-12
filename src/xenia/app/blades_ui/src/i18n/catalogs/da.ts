@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "Tema og stil",
   "dashboard.skin.detail": "macXenos er dashboardets eget udseende. Klassisk tegner bladene, som konsollens første dashboard gjorde. Experience lægger dem ud som kanaler af felter, som dets andet dashboard gjorde.",
   "channel.tileCount": "{index} af {count}",
+  "channel.home": "Hjem",
+  "channel.settings": "Indstillinger",
   "dashboard.theme.detail": "Følg din Macs lyse eller mørke indstilling, eller vælg en af dem. Y skifter også mellem dem.",
   "dashboard.animation": "Animation",
   "dashboard.animation.speed": "Hastighed",

@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "Tema og stil",
   "dashboard.skin.detail": "macXenos er instrumentbordets eget utseende. Klassisk tegner bladene slik konsollens første instrumentbord gjorde. Experience legger dem ut som kanaler av fliser, slik konsollens andre instrumentbord gjorde.",
   "channel.tileCount": "{index} av {count}",
+  "channel.home": "Hjem",
+  "channel.settings": "Innstillinger",
   "dashboard.theme.detail": "Følg Macens lyse eller mørke modus, eller velg én. Y bytter også mellom dem.",
   "dashboard.animation": "Animasjon",
   "dashboard.animation.speed": "Fart",

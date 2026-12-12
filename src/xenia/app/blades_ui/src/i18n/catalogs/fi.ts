@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "Teema ja tyyli",
   "dashboard.skin.detail": "macXenos on koontinäytön oma ulkoasu. Klassinen piirtää välilehdet kuten konsolin ensimmäinen koontinäyttö. Experience asettelee ne ruutujen kanaviksi kuten konsolin toinen koontinäyttö.",
   "channel.tileCount": "{index}/{count}",
+  "channel.home": "Koti",
+  "channel.settings": "Asetukset",
   "dashboard.theme.detail": "Seuraa Macin vaaleaa tai tummaa asetusta tai valitse toinen. Myös Y vaihtaa niiden välillä.",
   "dashboard.animation": "Animaatio",
   "dashboard.animation.speed": "Nopeus",

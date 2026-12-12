@@ -224,6 +224,8 @@ export default {
   "dashboard.theme.heading": "Тема и стиль",
   "dashboard.skin.detail": "macXenos — собственный облик интерфейса. Классическая тема рисует разделы так же, как первый интерфейс консоли. Experience располагает их каналами из плиток, как второй интерфейс консоли.",
   "channel.tileCount": "{index} из {count}",
+  "channel.home": "Главная",
+  "channel.settings": "Настройки",
   "dashboard.theme.detail": "Использовать светлую или тёмную тему вашего Mac либо выбрать вручную. Кнопка Y тоже переключает тему.",
   "dashboard.animation": "Анимация",
   "dashboard.animation.speed": "Скорость",

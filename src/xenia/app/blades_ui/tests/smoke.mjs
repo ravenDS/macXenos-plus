@@ -211,64 +211,78 @@ const tests = {
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
   },
 
-  async "Experience lays the blades out as channels of tiles"(page, base) {
+  async "Experience lays the blades out as three channels of cards"(page, base) {
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
     await page.open(base, "#home");
     await page.eval("localStorage.setItem('macxenos-skin', 'experience')");
-    await page.open(base, "#graphics");
+    await page.open(base, "#home");
     const hash = "location.hash";
-    const front = "document.querySelector('.xp-tile[aria-current] .xp-tile-label')?.textContent";
-    const count = "document.querySelector('.xp-tile-count')?.textContent";
+    const channel = "document.querySelector('.xp-channel[aria-current]')?.textContent";
+    const front = "document.querySelector('.xp-card[aria-current] .xp-card-face .xp-card-label')?.textContent";
+    const labels = "[...document.querySelectorAll('.xp-card-face .xp-card-label')].map((e) => e.textContent).join(' | ')";
+    const count = "document.querySelector('.xp-card-count')?.textContent";
     const screen = "!!document.querySelector('.xp-screen')";
+    const title = "document.querySelector('.xp-screen-title')?.textContent";
     const screenRow = "document.querySelector('.xp-screen .menu-row[data-focused=true] span')?.textContent";
     expect((await page.eval("document.documentElement.dataset.skin")) === "experience", "Experience did not apply");
     expect(!(await page.eval("!!document.querySelector('.deck')")), "the blades are drawn under Experience");
-    expect((await page.eval("document.querySelector('.xp-channel[aria-current]')?.textContent")) === "Graphics",
-      "#graphics did not open its channel");
-    expect((await page.eval(front)) === "Renderer", `front tile is ${await page.eval(front)}`);
-    expect((await page.eval(count)).startsWith("1 of "), `count reads ${await page.eval(count)}`);
-    // ← → go along the row, and stop at its first tile.
+    const names = await page.eval("[...document.querySelectorAll('.xp-channel')].map((e) => e.textContent).join(' | ')");
+    expect(names === "Settings | Profiles | Home", `channels read ${names}`);
+    expect((await page.eval(channel)) === "Home", `opened on ${await page.eval(channel)}`);
+    // ← → go along the row, and stop at its first card.
+    const first = await page.eval(front);
     await page.key("ArrowRight");
-    expect((await page.eval(front)) === "Refresh rate", `→ went to ${await page.eval(front)}`);
+    expect((await page.eval(front)) !== first, "→ did not move");
     expect((await page.eval(count)).startsWith("2 of "), `count reads ${await page.eval(count)}`);
     await page.key("ArrowLeft");
     await page.key("ArrowLeft");
-    expect((await page.eval(front)) === "Renderer", `← went to ${await page.eval(front)}`);
-    // ↑ ↓ change channel and wrap round; each channel keeps its place.
+    expect((await page.eval(front)) === first, `← went to ${await page.eval(front)}`);
+    // Home is the bottom channel: ↓ stays, ↑ goes to Profiles, then Settings.
+    await page.key("ArrowDown");
+    expect((await page.eval(hash)) === "#home", `↓ from Home went to ${await page.eval(hash)}`);
+    await page.key("ArrowUp");
+    expect((await page.eval(hash)) === "#profiles", `↑ went to ${await page.eval(hash)}`);
+    await page.key("ArrowUp");
+    expect((await page.eval(channel)) === "Settings", `↑↑ went to ${await page.eval(channel)}`);
+    // Settings holds a card for each of the other blades.
+    const settings = await page.eval(labels);
+    expect(settings === "Graphics | Controller | Audio & CPU | System | Advanced", `Settings holds ${settings}`);
+    // A opens that blade's settings screen; B comes back to its card.
     await page.key("ArrowRight");
-    await page.key("ArrowDown");
-    expect((await page.eval(hash)) === "#controller", `↓ went to ${await page.eval(hash)}`);
-    await page.key("ArrowUp");
-    expect((await page.eval(front)) === "Refresh rate", "Graphics lost its place");
-    await page.key("ArrowUp");
-    await page.key("ArrowUp");
-    expect((await page.eval(hash)) === "#advanced", `↑ from Home went to ${await page.eval(hash)}`);
-    // B goes back to the first channel.
-    await page.key("b");
-    expect((await page.eval(hash)) === "#home", `B went to ${await page.eval(hash)}`);
-    // A opens the settings screen at the tile's row; B comes back to the
-    // tile of the row it left.
-    await page.key("ArrowDown");
     await page.key("Enter");
     expect(await page.eval(screen), "A did not open the settings screen");
-    expect((await page.eval(screenRow)) === "Refresh rate", `screen opened at ${await page.eval(screenRow)}`);
-    expect((await page.eval(hash)) === "#graphics", `the screen left its row in ${await page.eval(hash)}`);
+    expect((await page.eval(title)) === "Controller", `screen reads ${await page.eval(title)}`);
+    expect((await page.eval(hash)) === "#controller", `the screen left ${await page.eval(hash)}`);
+    await page.key("b");
+    expect(!(await page.eval(screen)), "B did not leave the settings screen");
+    expect((await page.eval(hash)) === "#settings", `B went to ${await page.eval(hash)}`);
+    expect((await page.eval(front)) === "Controller", `back on ${await page.eval(front)}`);
+    // B on another channel goes back to Home.
+    await page.key("b");
+    expect((await page.eval(hash)) === "#home", `B went to ${await page.eval(hash)}`);
+    // A row's card opens its blade's screen at that row, and B comes back
+    // to the card of the row it left.
+    await page.key("ArrowUp");
+    const profile = await page.eval(front);
+    await page.key("Enter");
+    expect((await page.eval(title)) === "Profiles", `screen reads ${await page.eval(title)}`);
+    expect((await page.eval(screenRow)) === profile, `screen opened at ${await page.eval(screenRow)}, not ${profile}`);
     await page.key("ArrowDown");
     const left = await page.eval(screenRow);
     await page.key("b");
-    expect(!(await page.eval(screen)), "B did not leave the settings screen");
     expect((await page.eval(front)) === left, `back on ${await page.eval(front)}, not ${left}`);
-    // A deep link to a row opens its screen there.
+    // A settings blade's link opens its screen there; Escape goes back to
+    // its card, and on the cards hides the dashboard.
     await page.open(base, "#system/theme");
-    expect(await page.eval(screen), "#system/theme did not open the settings screen");
+    expect((await page.eval(title)) === "System", `#system/theme opened ${await page.eval(title)}`);
     expect((await page.eval(screenRow)) === "Theme", `screen opened at ${await page.eval(screenRow)}`);
-    // Escape goes back to the tiles, and there hides the dashboard.
     await page.key("Escape");
     expect(!(await page.eval(screen)), "Escape did not leave the settings screen");
+    expect((await page.eval(front)) === "System", `back on ${await page.eval(front)}`);
     await page.eval("window.webkit = { messageHandlers: { xenia: { postMessage: (m) => (window.sent ??= []).push(m) } } }");
     await page.key("Escape");
     const sent = await page.eval("JSON.stringify((window.sent ?? []).map((m) => m.op))");
-    expect(sent.includes("close"), `Escape on the tiles sent ${sent}`);
+    expect(sent.includes("close"), `Escape on the cards sent ${sent}`);
     // Y is day and night, and Experience stays.
     const before = await page.eval("document.documentElement.dataset.theme");
     await page.key("y");

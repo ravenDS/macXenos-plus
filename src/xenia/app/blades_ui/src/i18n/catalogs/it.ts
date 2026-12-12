@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "Tema e stile",
   "dashboard.skin.detail": "macXenos è l’aspetto proprio della dashboard. Classico disegna le schede come la prima dashboard della console. Experience le dispone in canali di riquadri, come la sua seconda dashboard.",
   "channel.tileCount": "{index} di {count}",
+  "channel.home": "Home",
+  "channel.settings": "Impostazioni",
   "dashboard.theme.detail": "Segui l’impostazione chiara o scura del Mac, oppure scegline una. Anche Y passa dall’una all’altra.",
   "dashboard.animation": "Animazione",
   "dashboard.animation.speed": "Velocità",

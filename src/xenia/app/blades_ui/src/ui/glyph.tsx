@@ -336,10 +336,24 @@ const shapes: Record<GlyphName, ReactNode> = {
   )
 };
 
-export function Glyph({ name }: { name: GlyphName }) {
+/**
+ * A glyph. Glossy draws it a second time over itself, clipped to an arc
+ * across its upper half (#xp-gloss-arc, channel-deck.tsx), for the bright
+ * reflection the 2008 dashboard's tile icons carried.
+ */
+export function Glyph({ name, glossy = false }: { name: GlyphName; glossy?: boolean }) {
   return (
     <svg viewBox="0 0 24 24" className="glyph shrink-0" aria-hidden="true">
-      {shapes[name]}
+      {glossy ? (
+        <>
+          <g className="glyph-body">{shapes[name]}</g>
+          <g className="glyph-gloss" clipPath="url(#xp-gloss-arc)">
+            {shapes[name]}
+          </g>
+        </>
+      ) : (
+        shapes[name]
+      )}
     </svg>
   );
 }

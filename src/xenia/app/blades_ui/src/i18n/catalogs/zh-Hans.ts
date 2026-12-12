@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "主题和样式",
   "dashboard.skin.detail": "macXenos 是仪表板自己的外观。经典主题会按照主机初代仪表板的样子绘制页面。Experience 则会像主机的第二代仪表板那样，把它们排成一个个由磁贴组成的频道。",
   "channel.tileCount": "第 {index} 个，共 {count} 个",
+  "channel.home": "主页",
+  "channel.settings": "设置",
   "dashboard.theme.detail": "跟随 Mac 的浅色或深色设置，或自行选择一种。也可以按 Y 切换。",
   "dashboard.animation": "动画",
   "dashboard.animation.speed": "速度",

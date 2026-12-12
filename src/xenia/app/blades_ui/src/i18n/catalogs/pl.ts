@@ -239,6 +239,8 @@ export default {
   "dashboard.theme.heading": "Motyw i styl",
   "dashboard.skin.detail": "macXenos to własny wygląd pulpitu. Motyw klasyczny rysuje karty tak jak pierwszy pulpit konsoli. Experience układa je w kanały kafelków, tak jak drugi pulpit konsoli.",
   "channel.tileCount": "{index} z {count}",
+  "channel.home": "Start",
+  "channel.settings": "Ustawienia",
   "dashboard.theme.detail": "Dopasuj do jasnego lub ciemnego wyglądu Maca albo wybierz jeden z nich. Y również przełącza między nimi.",
   "dashboard.animation": "Animacja",
   "dashboard.animation.speed": "Szybkość",

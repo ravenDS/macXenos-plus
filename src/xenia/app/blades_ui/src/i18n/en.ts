@@ -240,6 +240,8 @@ export const en = {
   "dashboard.theme.heading": "Theme and style",
   "dashboard.skin.detail": "macXenos is the dashboard’s own look. Classic draws the blades as the console’s first dashboard did. Experience lays them out as channels of tiles, as its second dashboard did.",
   "channel.tileCount": "{index} of {count}",
+  "channel.home": "Home",
+  "channel.settings": "Settings",
   "dashboard.theme.detail": "Match your Mac’s light or dark setting, or pick one. Y switches between them too.",
   "dashboard.animation": "Animation",
   "dashboard.animation.speed": "Speed",

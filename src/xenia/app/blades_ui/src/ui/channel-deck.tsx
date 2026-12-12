@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { BladeDef } from "./blade";
-import { BladeMenu, TrayPill, type MenuItem } from "./blade-menu";
+import { BladeMenu, TrayPill } from "./blade-menu";
 import { GamerPicture } from "./gamercard";
-import { Glyph, GlyphDefs } from "./glyph";
+import { Glyph, GlyphDefs, type GlyphName } from "./glyph";
 import { isDashboardKey } from "./keys";
 import type { FaceButton } from "./legend";
 import { getPreferences } from "./preferences";
@@ -23,113 +23,281 @@ import { t } from "../i18n";
    The Experience theme: the same blades, laid out as the console's second
    dashboard laid out its own menus (2008).
 
-     start screen   Channels down the top left, one per blade: the current
-                    one large, the two before it smaller above it. ↑ ↓
-                    change channel (it wraps). Under them, the channel's
-                    rows as a row of tiles that recedes to the right; the
-                    tile in front has the cursor, ← → move along. A on a
-                    tile does what A does on its row (plays a game, follows
-                    a link) or opens the settings screen at it; X opens a
+     start screen   Three channels down the top left, Home at the bottom of
+                    the list and the one the dashboard opens on, Profiles
+                    and Settings above it: the current one large, the ones
+                    above it smaller. ↑ ↓ change channel. Under them, the
+                    channel's cards as a row that recedes to the right; the
+                    card in front has the cursor, ← → move along.
+                      Home       its blade's rows, a card each
+                      Profiles   the same
+                      Settings   a card for each of the other blades
+                    A on a card does what A does on its row (plays a game,
+                    follows a link) or opens the settings screen; X opens a
                     game's options.
-     settings       The blade's own menu (blade-menu.tsx) on a panel, as
-                    the console's settings screens were: the list on the
-                    left, the current setting on the right. B, or Escape
-                    outside a sub-menu, goes back to the tiles.
+     settings       A blade's own menu (blade-menu.tsx) on a panel, as the
+                    console's settings screens were: the list on the left,
+                    the current setting on the right. B, or Escape outside a
+                    sub-menu, goes back to the card it came from.
 
    Everything else is the blades' own: the sub-blades (restyled in experience.css),
    the toast, the sounds, Y for day and night, the dashboard key and Guide
-   to hide it, and deep links (#graphics opens that channel, #system/theme
-   its settings screen at that row).
+   to hide it, and deep links (#profiles opens that channel, #system its
+   settings screen, #system/theme at that row).
    ========================================================================== */
 
-// --- The row of tiles ---------------------------------------------------------------
+// --- Channels and cards ------------------------------------------------------------
 
-/* Measured off the console's start screen at 1280x720, in hundredths of
-   the frame's width (--u, experience.css): the front tile's box, and the point the
-   others recede to. Each tile further back sits a fixed step deeper, so its
-   scale is 1 / (1 + DEPTH k), and they meet edge to edge: tile k's left edge
-   is where tile k - 1's right edge would be at its depth. */
-const TILE_X = 7.5;
-const TILE_Y = 19.4;
-const TILE_W = 32.7;
-const VANISH_Y = 29.8;
-const DEPTH = 0.351;
-/** Tiles further back than this are hidden (and stop at this depth). */
-const DEEPEST = 7;
+type ChannelId = "settings" | "profiles" | "home";
 
-function tileStyle(offset: number): CSSProperties {
-  if (offset < 0) {
-    // Passed tiles leave to the left, at full size.
-    const x = offset * (TILE_W + 6);
-    return {
-      transform: `translate(calc(var(--u) * ${x.toFixed(3)}), 0)`,
-      opacity: 0,
-      zIndex: 60 + offset
-    };
-  }
-  const k = Math.min(offset, DEEPEST + 1);
-  const scale = 1 / (1 + DEPTH * k);
-  const vanishX = TILE_X + TILE_W;
-  const left = vanishX + (TILE_X + k * TILE_W - vanishX) * scale;
-  const top = VANISH_Y + (TILE_Y - VANISH_Y) * scale;
-  const x = (left - TILE_X).toFixed(3);
-  const y = (top - TILE_Y).toFixed(3);
-  return {
-    transform: `translate(calc(var(--u) * ${x}), calc(var(--u) * ${y})) scale(${scale.toFixed(4)})`,
-    opacity: offset > DEEPEST ? 0 : 1,
-    zIndex: 60 - offset,
-    ["--fog" as string]: Math.min(0.32, offset * 0.055).toFixed(3)
+/** Top to bottom, as the 2008 dashboard stacked its channels: Home last, at the bottom,
+    with the others above it. */
+const CHANNELS: ChannelId[] = ["settings", "profiles", "home"];
+const HOME = CHANNELS.indexOf("home");
+
+/** The blades with a channel of their own; every other one is a card on
+    Settings. */
+const ROW_CHANNELS: Record<string, ChannelId> = { home: "home", profiles: "profiles" };
+
+/** A settings blade's card picture. */
+const BLADE_GLYPHS: Record<string, GlyphName> = {
+  graphics: "monitor",
+  controller: "pad",
+  audio: "sound",
+  system: "console",
+  advanced: "sliders"
+};
+
+type Card = {
+  id: string;
+  label: string;
+  glyph: GlyphName;
+  image?: string;
+  value?: ReactNode;
+  href?: string;
+  onSelect?: () => void;
+  paneOptions?: string;
+  onFocus?: () => void;
+  /** The settings screen A (or X) opens: a blade, at one of its rows. */
+  blade: string;
+  row: string;
+};
+
+type Channel = { id: ChannelId; title: string; cards: Card[] };
+
+function channelsOf(blades: BladeDef[]): Channel[] {
+  const rows = (blade: BladeDef | undefined): Card[] =>
+    (blade?.menu ?? []).map((item) => ({
+      id: item.id,
+      label: item.label,
+      glyph: item.glyph,
+      image: item.image,
+      value: item.value,
+      href: item.href,
+      onSelect: item.onSelect,
+      paneOptions: item.paneOptions,
+      onFocus: item.onFocus,
+      blade: blade!.id,
+      row: item.id
+    }));
+  const settings: Card[] = blades
+    .filter((blade) => !(blade.id in ROW_CHANNELS))
+    .map((blade) => ({
+      id: blade.id,
+      label: blade.title,
+      glyph: BLADE_GLYPHS[blade.id] ?? "gear",
+      blade: blade.id,
+      row: blade.menu[0]?.id ?? ""
+    }));
+  const profiles = blades.find((blade) => blade.id === "profiles");
+  const titles: Record<ChannelId, string> = {
+    settings: t("channel.settings"),
+    profiles: profiles?.title ?? "",
+    home: t("channel.home")
   };
+  const cards: Record<ChannelId, Card[]> = {
+    settings,
+    profiles: rows(profiles),
+    home: rows(blades.find((blade) => blade.id === "home"))
+  };
+  return CHANNELS.map((id) => ({ id, title: titles[id], cards: cards[id] }));
 }
 
-/** A row's value, for its tile and its accessible name. */
-function valueText(item: MenuItem): string {
-  const value = item.value;
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  return "";
+/** The channel a blade's settings screen belongs to. */
+const ownerOf = (blade: string): ChannelId => ROW_CHANNELS[blade] ?? "settings";
+
+// --- The row of cards -----------------------------------------------------------------
+
+/* The console's own layout, from its channel variables: cards stand in a
+   perspective scene along a line from the front card's bottom left corner
+   (96, 570, depth 0) toward (1184, 590, depth 1000), 505 units apart, each
+   420 x 320. In pixels of a 1280 x 720 screen, with the camera's focal
+   length fitted to its screenshots. experience.css sizes the frame in --u, a
+   hundredth of its width (12.8 px here). */
+const FOCAL = 966;
+const STEP_X = 371.8;
+const STEP_Y = 6.83;
+const STEP_Z = 341.7;
+const FRONT_X = 96;
+const FRONT_BOTTOM = 570;
+const CARD_H = 320;
+const PX_PER_U = 12.8;
+/** Cards further back than this fade out over the last one. */
+const DEEPEST = 7.6;
+/** How quickly the row catches up with the cursor: a time constant, in ms.
+    A step settles in about a third of a second. */
+const CATCH_UP_MS = 70;
+/** While a direction is held the cursor runs no further ahead of the row
+    than this, so the row glides rather than leaps. */
+const LEAD = 0.75;
+
+/** Places a card `k` positions behind the front one (fractional while the
+    row moves; negative once passed, when it swings out past the camera). */
+function placeCard(el: HTMLElement, k: number) {
+  const z = STEP_Z * k;
+  if (k < -1.15 || k > DEEPEST || FOCAL + z < 120) {
+    el.style.visibility = "hidden";
+    return;
+  }
+  const s = FOCAL / (FOCAL + z);
+  const left = 640 + (FRONT_X + STEP_X * k - 640) * s;
+  const bottom = 360 + (FRONT_BOTTOM + STEP_Y * k - 360) * s;
+  const dx = (left - FRONT_X) / PX_PER_U;
+  const dy = (bottom - CARD_H * s - (FRONT_BOTTOM - CARD_H)) / PX_PER_U;
+  el.style.visibility = "visible";
+  el.style.transform = `translate(calc(var(--u) * ${dx.toFixed(3)}), calc(var(--u) * ${dy.toFixed(3)})) scale(${s.toFixed(4)})`;
+  // Fading out far back, and as it swings past the camera.
+  el.style.opacity = String(Math.max(0, Math.min(1, DEEPEST - k, 1 + (k + 0.35) / 0.7)));
+  el.style.zIndex = String(1000 - Math.round(k * 10));
+  el.style.setProperty("--fog", Math.max(0, Math.min(0.24, k * 0.04)).toFixed(3));
 }
 
-function Tile({
-  item,
-  offset,
+function reducedMotion(): boolean {
+  const root = document.documentElement;
+  if (root.dataset.motion === "reduced") return true;
+  return root.dataset.motionOverride !== "on" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/**
+ * The row follows the cursor frame by frame: its position eases toward the
+ * card with the cursor, so holding a direction glides through the cards
+ * rather than restarting a transition on every key repeat. The frames write
+ * the cards' transforms directly; React never sets them.
+ */
+function useCardRow(target: number, channel: string) {
+  const cards = useRef<(HTMLElement | null)[]>([]);
+  const row = useRef({ pos: target, frame: 0, last: 0 });
+
+  const place = useCallback(() => {
+    const { pos } = row.current;
+    cards.current.forEach((el, index) => {
+      if (el) placeCard(el, index - pos);
+    });
+  }, []);
+
+  // A channel opens in place, at its own card.
+  useLayoutEffect(() => {
+    cancelAnimationFrame(row.current.frame);
+    row.current = { pos: target, frame: 0, last: 0 };
+  }, [channel]);
+
+  // Cards added or rebuilt by a render take their places before paint.
+  useLayoutEffect(() => place());
+
+  useEffect(() => {
+    const state = row.current;
+    if (reducedMotion()) {
+      state.pos = target;
+      place();
+      return;
+    }
+    const step = (now: number) => {
+      const dt = state.last ? Math.min(64, now - state.last) : 16;
+      state.last = now;
+      state.pos += (target - state.pos) * (1 - Math.exp(-dt / CATCH_UP_MS));
+      if (Math.abs(target - state.pos) < 0.002) state.pos = target;
+      place();
+      state.frame = state.pos === target ? 0 : requestAnimationFrame(step);
+    };
+    state.last = 0;
+    state.frame = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(state.frame);
+      state.frame = 0;
+    };
+  }, [target, place]);
+
+  return { cards, row };
+}
+
+/** What a card shows: its picture with the reflection under it, its words,
+    and the haze of distance. Drawn twice, once as its reflection. */
+function CardFace({ card }: { card: Card }) {
+  const art = card.image ? (
+    <span className="xp-card-image">
+      <img src={card.image} alt="" />
+    </span>
+  ) : (
+    <Glyph name={card.glyph} glossy />
+  );
+  return (
+    <>
+      <span className="xp-card-sheen" aria-hidden="true" />
+      <span className="xp-card-art" aria-hidden="true">
+        <span className="xp-card-icon">{art}</span>
+        <span className="xp-card-icon-reflection">{art}</span>
+      </span>
+      <span className="xp-card-text">
+        <span className="xp-card-label">{card.label}</span>
+        {card.value ? <span className="xp-card-value">{card.value}</span> : null}
+      </span>
+      <span className="xp-card-fog" aria-hidden="true" />
+    </>
+  );
+}
+
+/** A row's value, for its card's accessible name. */
+function valueText(card: Card): string {
+  const value = card.value;
+  return typeof value === "string" || typeof value === "number" ? String(value) : "";
+}
+
+function CardTile({
+  card,
+  front,
+  setRef,
   onClick
 }: {
-  item: MenuItem;
-  offset: number;
+  card: Card;
+  front: boolean;
+  setRef: (el: HTMLElement | null) => void;
   onClick: () => void;
 }) {
-  const className = `xp-tile${item.image ? " xp-tile--art" : ""}`;
   const inner = (
     <>
-      <span className="xp-tile-sheen" aria-hidden="true" />
-      <span className="xp-tile-art" aria-hidden="true">
-        {item.image ? <img src={item.image} alt="" /> : <Glyph name={item.glyph} />}
+      <span className={`xp-card-face${card.image ? " xp-card-face--image" : ""}`}>
+        <CardFace card={card} />
       </span>
-      <span className="xp-tile-text">
-        <span className="xp-tile-label">{item.label}</span>
-        {item.value ? <span className="xp-tile-value">{item.value}</span> : null}
+      <span className={`xp-card-mirror${card.image ? " xp-card-face--image" : ""}`} aria-hidden="true">
+        <CardFace card={card} />
       </span>
-      <span className="xp-tile-fog" aria-hidden="true" />
     </>
   );
   const shared = {
-    className,
-    style: tileStyle(offset),
-    "data-offset": offset,
-    // Out of sight on either side: not painted at all.
-    "data-far": offset < -1 || offset > DEEPEST + 1 ? "true" : undefined,
-    "aria-current": offset === 0 ? ("true" as const) : undefined,
-    tabIndex: offset === 0 ? 0 : -1,
-    "aria-label": [item.label, valueText(item)].filter(Boolean).join(", ")
+    className: "xp-card",
+    "aria-current": front ? ("true" as const) : undefined,
+    tabIndex: front ? 0 : -1,
+    "aria-label": [card.label, valueText(card)].filter(Boolean).join(", ")
   };
-  return item.href ? (
+  return card.href ? (
     <a
-      href={item.href}
+      ref={setRef}
+      href={card.href}
       {...shared}
       onClick={(event) => {
-        // A tile further back comes to the front first; the front one
+        // A card further back comes to the front first; the front one
         // follows its link.
-        if (offset !== 0) {
+        if (!front) {
           event.preventDefault();
           onClick();
         } else playSound("select");
@@ -138,9 +306,29 @@ function Tile({
       {inner}
     </a>
   ) : (
-    <button type="button" {...shared} onClick={onClick}>
+    <button ref={setRef} type="button" {...shared} onClick={onClick}>
       {inner}
     </button>
+  );
+}
+
+/** The gradient and clip the cards' glossy glyphs draw with: white over
+    lime, and a bright arc across the upper half. */
+function DeckDefs() {
+  return (
+    <svg width="0" height="0" className="absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="xp-glyph-fill" x1="0" y1="0" x2="0" y2="1">
+          <stop className="xp-glyph-stop-a" offset="0" />
+          <stop className="xp-glyph-stop-b" offset="0.42" />
+          <stop className="xp-glyph-stop-c" offset="0.7" />
+          <stop className="xp-glyph-stop-d" offset="1" />
+        </linearGradient>
+        <clipPath id="xp-gloss-arc" clipPathUnits="objectBoundingBox">
+          <path d="M-0.1 -0.1H1.1V0.42C0.78 0.5 0.36 0.62 -0.1 0.62Z" />
+        </clipPath>
+      </defs>
+    </svg>
   );
 }
 
@@ -149,7 +337,7 @@ function Tile({
 type DeckLegendEntry = { button: FaceButton; label: string; onClick?: () => void };
 
 /** The legend as the 2008 dashboard set it: face buttons in a row along the bottom,
-    and on the tiles the keys that change channel. */
+    and on the cards the keys that change channel. */
 function DeckLegend({ entries, channels }: { entries: DeckLegendEntry[]; channels: boolean }) {
   return (
     <div className="xp-legend">
@@ -200,8 +388,8 @@ function HideMenu() {
 
 /** The signed-in player, at the top right, as the 2008 dashboard showed them. */
 function Player({ state }: { state: NativeState }) {
-  const player = state.profiles.find((profile) => profile.slot === 0) ??
-    state.profiles.find((profile) => profile.slot >= 0);
+  const player =
+    state.profiles.find((profile) => profile.slot === 0) ?? state.profiles.find((profile) => profile.slot >= 0);
   if (!player) return null;
   return (
     <div className="xp-player">
@@ -229,7 +417,7 @@ function Player({ state }: { state: NativeState }) {
 
 // --- The deck -----------------------------------------------------------------------
 
-type Screen = { row: string; options: boolean };
+type Screen = { blade: string; row: string; options: boolean };
 
 /** The blade and row a hash names: "#system/theme" → ["system", "theme"]. */
 function fromHash(): [string, string] {
@@ -239,100 +427,112 @@ function fromHash(): [string, string] {
 
 export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: NativeState }) {
   const theme = useTheme();
-  const [channel, setChannel] = useState(0);
-  // The tile with the cursor on each channel, kept while the page runs.
-  const [tiles, setTiles] = useState<Record<string, number>>({});
+  const channels = useMemo(() => channelsOf(blades), [blades]);
+  const [channel, setChannel] = useState(HOME);
+  // The card with the cursor on each channel, kept while the page runs.
+  const [focus, setFocus] = useState<Record<string, number>>({});
   const [screen, setScreen] = useState<Screen | null>(null);
-  // Which way the last channel change went, for the tiles' entrance.
+  // Which way the last channel change went, for the cards' entrance.
   const [direction, setDirection] = useState<1 | -1>(1);
   const [paneOptions, setPaneOptions] = useState<string | undefined>(undefined);
   const [submenu, setSubmenu] = useState(false);
   const hubRef = useRef<HTMLDivElement>(null);
-  const lastPlaces = useRef<Record<string, number>>({});
   const screenRef = useRef<HTMLDivElement>(null);
+  const lastPlaces = useRef<Record<string, number>>({});
 
-  const count = blades.length;
-  const blade = blades[Math.min(channel, count - 1)];
-  const items = blade.menu;
-  const tile = Math.min(tiles[blade.id] ?? 0, Math.max(0, items.length - 1));
+  const current = channels[channel];
+  const cards = current.cards;
+  const index = Math.min(focus[current.id] ?? 0, Math.max(0, cards.length - 1));
+  const { cards: cardEls, row } = useCardRow(index, current.id);
+  const screenBlade = screen ? blades.find((blade) => blade.id === screen.blade) : undefined;
 
   // Read inside the handlers without re-binding them on every move.
-  const live = useRef({ blades, channel, tile, screen, blade, items });
-  live.current = { blades, channel, tile, screen, blade, items };
+  const live = useRef({ blades, channels, channel, index, screen });
+  live.current = { blades, channels, channel, index, screen };
 
-  const setTile = useCallback((id: string, index: number) => {
-    setTiles((current) => (current[id] === index ? current : { ...current, [id]: index }));
+  const setCard = useCallback((id: ChannelId, at: number) => {
+    setFocus((was) => (was[id] === at ? was : { ...was, [id]: at }));
   }, []);
 
-  const goToChannel = useCallback(
-    (index: number, step: 1 | -1) => {
-      const next = ((index % count) + count) % count;
-      playSound(switchSound(next));
-      setDirection(step);
-      setChannel(next);
-      setScreen(null);
-      if (window.location.hash.replace("#", "") !== blades[next].id) {
-        history.replaceState(null, "", `#${blades[next].id}`);
-      }
-    },
-    [blades, count]
-  );
+  const goToChannel = useCallback((next: number) => {
+    const { channel: at, channels: all } = live.current;
+    if (next < 0 || next >= all.length) {
+      playSound("bump");
+      return;
+    }
+    playSound(switchSound(next));
+    setDirection(next > at ? 1 : -1);
+    setChannel(next);
+    setScreen(null);
+    if (window.location.hash !== `#${all[next].id}`) history.replaceState(null, "", `#${all[next].id}`);
+  }, []);
 
-  const openScreen = useCallback(
-    (row: string, options = false) => {
-      const id = live.current.blade.id;
-      // blade-menu.tsx puts its cursor on the row a hash names.
-      history.replaceState(null, "", `#${id}/${row}`);
-      playSound("open");
-      setScreen({ row, options });
-    },
-    []
-  );
+  const openScreen = useCallback((card: Card, options = false) => {
+    if (!card.row) return;
+    // blade-menu.tsx puts its cursor on the row a hash names.
+    history.replaceState(null, "", `#${card.blade}/${card.row}`);
+    playSound("open");
+    setScreen({ blade: card.blade, row: card.row, options });
+  }, []);
 
   const closeScreen = useCallback(() => {
-    // Back on the tiles, the cursor stands on the row it left in the list.
-    const rows = Array.from(screenRef.current?.querySelectorAll<HTMLElement>(".menu-row") ?? []);
-    const at = rows.findIndex((row) => row.dataset.focused === "true");
-    if (at >= 0) setTile(live.current.blade.id, at);
+    const open = live.current.screen;
+    if (!open) return;
+    const owner = ownerOf(open.blade);
+    const at = live.current.channels.findIndex((c) => c.id === owner);
+    if (owner === "settings") {
+      setCard(owner, live.current.channels[at].cards.findIndex((card) => card.blade === open.blade));
+    } else {
+      // Back on the cards, the cursor stands on the row it left in the list.
+      const rows = Array.from(screenRef.current?.querySelectorAll<HTMLElement>(".menu-row") ?? []);
+      const left = rows.findIndex((el) => el.dataset.focused === "true");
+      if (left >= 0) setCard(owner, left);
+    }
+    setChannel(at);
     playSound("back");
     setScreen(null);
-  }, [setTile]);
+    history.replaceState(null, "", `#${owner}`);
+  }, [setCard]);
 
   // The settings screen took its row from the hash: drop the row again, so
   // a later state update can't put the cursor back on it, and move keyboard
   // focus into the list (blade-menu.tsx's own effects ran first, as a
-  // child's do). X on a tile goes on to open the row's options.
+  // child's do). X on a card goes on to open the row's options.
   useEffect(() => {
     if (!screen) return;
-    history.replaceState(null, "", `#${live.current.blade.id}`);
+    history.replaceState(null, "", `#${screen.blade}`);
     const frame = window.requestAnimationFrame(() => {
-      const row = screenRef.current?.querySelector<HTMLElement>('.menu-row[data-focused="true"]');
-      row?.focus({ preventScroll: false });
-      if (screen.options && row) {
-        row.dispatchEvent(new KeyboardEvent("keydown", { key: "x", bubbles: true, cancelable: true }));
+      const el = screenRef.current?.querySelector<HTMLElement>('.menu-row[data-focused="true"]');
+      el?.focus({ preventScroll: false });
+      if (screen.options && el) {
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: "x", bubbles: true, cancelable: true }));
       }
     });
     return () => window.cancelAnimationFrame(frame);
   }, [screen]);
 
-  // Back on the tiles: keyboard focus goes to the one in front. A screen
-  // that went away with a sub-menu open (a deep link elsewhere) can't leave
-  // the page thinking one still is.
+  // Leaving the settings screen: a sub-menu it had open (a deep link
+  // elsewhere) can't leave the page thinking one still is.
   useLayoutEffect(() => {
     if (screen) return;
     document.documentElement.dataset.submenu = "off";
     setSubmenu(false);
-    const front = hubRef.current?.querySelector<HTMLElement>('.xp-tile[aria-current="true"]');
+  }, [screen]);
+
+  // Back on the cards: keyboard focus goes to the one in front.
+  useLayoutEffect(() => {
+    if (screen) return;
+    const front = cardEls.current[index];
     if (front && document.activeElement !== front && !document.querySelector(".subblade-layer")) {
       front.focus({ preventScroll: true });
     }
-  }, [screen, channel, tile]);
+  }, [screen, channel, index, cardEls]);
 
-  // The tile in front hears that it has the cursor, as a row in the list
+  // The card in front hears that it has the cursor, as a row in the list
   // does (a game asks for its details).
   useEffect(() => {
-    if (!screen) items[tile]?.onFocus?.();
-  }, [screen, tile, items]);
+    if (!screen) cards[index]?.onFocus?.();
+  }, [screen, index, cards]);
 
   // Preferences apply from the first render on, and the sounds load up front
   // only for people who have turned them on.
@@ -355,25 +555,36 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
     document.documentElement.dataset.tone = "green";
   }, []);
 
-  // Deep links: "#graphics" opens that channel, "#system/theme" its settings
-  // screen at that row. Each time the app shows the dashboard it starts over
-  // on the channel it asks for, at its first tile.
-  // The blades are rebuilt on every state update; only their ids matter here.
-  const ids = blades.map((b) => b.id).join(" ");
+  // Deep links: "#profiles" opens that channel and "#home/<row>" the
+  // settings screen at that row; a settings blade ("#graphics",
+  // "#system/theme") opens its screen. Each time the app shows the
+  // dashboard it starts over where the hash says, at the channel's first
+  // card.
+  const ids = blades.map((blade) => blade.id).join(" ");
   useEffect(() => {
     const apply = (shown: boolean) => {
-      const [id, row] = fromHash();
-      const all = live.current.blades;
-      const index = all.findIndex((b) => b.id === id);
-      if (index < 0) return;
-      setChannel(index);
-      const rowIndex = row ? all[index].menu.findIndex((item) => item.id === row) : -1;
-      if (rowIndex >= 0) {
-        setTile(all[index].id, rowIndex);
-        setScreen({ row, options: false });
+      const [id, rowId] = fromHash();
+      const { blades: all, channels: list } = live.current;
+      if (id === "settings") {
+        setChannel(CHANNELS.indexOf("settings"));
+        setScreen(null);
+        return;
+      }
+      const blade = all.find((b) => b.id === id);
+      if (!blade) return;
+      const owner = ownerOf(id);
+      setChannel(CHANNELS.indexOf(owner));
+      const rowAt = rowId ? blade.menu.findIndex((item) => item.id === rowId) : -1;
+      if (owner === "settings") {
+        setCard(owner, list[CHANNELS.indexOf(owner)].cards.findIndex((card) => card.blade === id));
+        const rowFound = rowAt >= 0 ? rowId : blade.menu[0]?.id;
+        setScreen(rowFound ? { blade: id, row: rowFound, options: false } : null);
+      } else if (rowAt >= 0) {
+        setCard(owner, rowAt);
+        setScreen({ blade: id, row: rowId, options: false });
       } else {
         setScreen(null);
-        if (shown) setTile(all[index].id, 0);
+        if (shown) setCard(owner, 0);
       }
     };
     apply(false);
@@ -385,38 +596,40 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener(SHOWN_EVENT, onShown);
     };
-  }, [ids, setTile]);
+  }, [ids, setCard]);
 
   const activate = useCallback(
-    (index: number) => {
-      const { items: rows, blade: current } = live.current;
-      const item = rows[index];
-      if (!item) return;
-      if (item.href) {
-        hubRef.current?.querySelector<HTMLElement>('.xp-tile[data-offset="0"]')?.click();
-      } else if (item.onSelect) {
+    (at: number) => {
+      const { channels: list, channel: on } = live.current;
+      const card = list[on].cards[at];
+      if (!card) return;
+      if (card.href) {
+        cardEls.current[at]?.click();
+      } else if (card.onSelect) {
         playSound("select");
-        item.onSelect();
+        card.onSelect();
       } else {
-        setTile(current.id, index);
-        openScreen(item.id);
+        setCard(list[on].id, at);
+        openScreen(card);
       }
     },
-    [openScreen, setTile]
+    [cardEls, openScreen, setCard]
   );
 
-  const moveTile = useCallback(
-    (step: number) => {
-      const { tile: at, items: rows, blade: current } = live.current;
-      const next = Math.max(0, Math.min(rows.length - 1, at + step));
+  const moveCard = useCallback(
+    (step: number, repeat: boolean) => {
+      const { channels: list, channel: on, index: at } = live.current;
+      // Held down, the cursor waits for the row to catch up.
+      if (repeat && Math.abs(at - row.current.pos) > LEAD) return;
+      const next = Math.max(0, Math.min(list[on].cards.length - 1, at + step));
       if (next === at) {
-        playSound("bump");
+        if (!repeat) playSound("bump");
         return;
       }
       playSound("focus");
-      setTile(current.id, next);
+      setCard(list[on].id, next);
     },
-    [setTile]
+    [row, setCard]
   );
 
   useEffect(() => {
@@ -438,7 +651,7 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
         return;
       }
 
-      const { screen: open, tile: at, items: rows, channel: current } = live.current;
+      const { screen: open, index: at, channels: list, channel: on } = live.current;
       if (open) {
         // blade-menu.tsx has the list; a sub-menu keeps B and Escape.
         const inSubmenu = document.documentElement.dataset.submenu === "on";
@@ -451,26 +664,25 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
 
       if (key === "ArrowLeft" || key === "ArrowRight") {
         event.preventDefault();
-        moveTile(key === "ArrowRight" ? 1 : -1);
+        moveCard(key === "ArrowRight" ? 1 : -1, event.repeat);
       } else if (key === "ArrowUp" || key === "ArrowDown") {
         event.preventDefault();
-        const step = key === "ArrowDown" ? 1 : -1;
-        goToChannel(current + step, step);
+        if (!event.repeat) goToChannel(on + (key === "ArrowDown" ? 1 : -1));
       } else if (isA) {
         event.preventDefault();
         if (!event.repeat) activate(at);
       } else if ((key === "x" || key === "X") && !event.repeat) {
-        const item = rows[at];
-        if (!item?.paneOptions) return;
+        const card = list[on].cards[at];
+        if (!card?.paneOptions) return;
         event.preventDefault();
-        openScreen(item.id, true);
+        openScreen(card, true);
       } else if (isB && !event.repeat) {
-        // B goes back to the first channel; there, nowhere further back.
+        // B goes back to Home; there, nowhere further back.
         event.preventDefault();
-        if (current === 0) playSound("bump");
-        else goToChannel(0, -1);
+        if (on === HOME) playSound("bump");
+        else goToChannel(HOME);
       } else if (key === "Escape" && !event.repeat) {
-        // The keyboard has no Guide button: Escape on the tiles hides it.
+        // The keyboard has no Guide button: Escape on the cards hides it.
         event.preventDefault();
         playSound("back");
         send({ op: "close" });
@@ -478,10 +690,10 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activate, closeScreen, goToChannel, moveTile, openScreen]);
+  }, [activate, closeScreen, goToChannel, moveCard, openScreen]);
 
   // The legend tracks what the buttons do where the cursor stands.
-  const front = items[tile];
+  const front = cards[index];
   const dayNight = {
     button: "y" as const,
     label: t(theme === "dark" ? "legend.day" : "legend.night"),
@@ -496,94 +708,96 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
               {
                 button: "x" as const,
                 label: paneOptions,
-                onClick: () =>
-                  document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "x", bubbles: true }))
+                onClick: () => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "x", bubbles: true }))
               }
             ]
           : []),
         dayNight
       ]
     : [
-        { button: "a", label: t("legend.select"), onClick: () => activate(tile) },
+        { button: "a", label: t("legend.select"), onClick: () => activate(index) },
         ...(front?.paneOptions
-          ? [{ button: "x" as const, label: front.paneOptions, onClick: () => openScreen(front.id, true) }]
+          ? [{ button: "x" as const, label: front.paneOptions, onClick: () => openScreen(front, true) }]
           : []),
         dayNight
       ];
 
-  // The channel names: the current one, and the ones before it above it
-  // (wrapping). A name that wraps round from one end to the other fades
-  // rather than travelling across the list (data-jump).
-  const names = blades.map((b, index) => {
-    let place = index - channel;
-    if (place > count / 2) place -= count;
-    if (place <= -count / 2) place += count;
-    const before = lastPlaces.current[b.id];
-    return { b, index, place, jump: before !== undefined && Math.abs(before - place) > 1 };
+  // The channel names: the current one, and the ones above it smaller. A
+  // name that moves by more than one place fades rather than travelling
+  // across the list (data-jump).
+  const names = channels.map((c, at) => {
+    const place = at - channel;
+    const before = lastPlaces.current[c.id];
+    return { c, at, place, jump: before !== undefined && Math.abs(before - place) > 1 };
   });
   useEffect(() => {
-    lastPlaces.current = Object.fromEntries(names.map(({ b, place }) => [b.id, place]));
+    lastPlaces.current = Object.fromEntries(names.map(({ c, place }) => [c.id, place]));
   });
 
   return (
     <>
       <GlyphDefs />
+      <DeckDefs />
       <Toast />
 
-      <div className="xp-frame" data-screen={screen ? "settings" : "tiles"}>
+      <div className="xp-frame" data-screen={screen ? "settings" : "cards"}>
         <div ref={hubRef} className="xp-hub" inert={screen ? true : undefined} aria-hidden={screen ? true : undefined}>
           <nav className="xp-channels" aria-label={t("legend.changeChannel")}>
-            {names.map(({ b, index, place, jump }) => (
+            {names.map(({ c, at, place, jump }) => (
               <button
-                key={b.id}
+                key={c.id}
                 type="button"
                 className="xp-channel"
                 data-place={String(Math.max(-4, Math.min(2, place)))}
                 data-jump={jump ? "true" : undefined}
-                data-home={index === 0 ? "true" : undefined}
+                data-home={at === HOME ? "true" : undefined}
                 aria-current={place === 0 ? "true" : undefined}
                 tabIndex={-1}
-                onClick={() => (place === 0 ? undefined : goToChannel(index, place > 0 ? 1 : -1))}
+                onClick={() => (place === 0 ? undefined : goToChannel(at))}
               >
-                {b.title}
+                {c.title}
               </button>
             ))}
           </nav>
 
           <Player state={state} />
 
-          <div className="xp-tiles" key={blade.id} data-direction={direction > 0 ? "down" : "up"}>
-            {items.map((item, index) => (
-              <Tile
-                key={item.id}
-                item={item}
-                offset={index - tile}
+          <div className="xp-cards" key={current.id} data-direction={direction > 0 ? "down" : "up"}>
+            {cards.map((card, at) => (
+              <CardTile
+                key={card.id}
+                card={card}
+                front={at === index}
+                setRef={(el) => {
+                  cardEls.current[at] = el;
+                }}
                 onClick={() => {
-                  if (index === tile) activate(index);
+                  if (at === index) activate(at);
                   else {
                     playSound("focus");
-                    setTile(blade.id, index);
+                    setCard(current.id, at);
                   }
                 }}
               />
             ))}
-            {items.length > 0 ? (
-              <span className="xp-tile-count" aria-hidden="true">
-                {t("channel.tileCount", { index: tile + 1, count: items.length })}
+            {cards.length > 0 ? (
+              <span className="xp-card-count" aria-hidden="true">
+                {t("channel.tileCount", { index: index + 1, count: cards.length })}
               </span>
             ) : null}
           </div>
         </div>
 
-        {screen ? (
-          <section ref={screenRef} className="xp-screen" data-tone="green" aria-label={blade.title}>
-            <h2 className="xp-screen-title">{blade.title}</h2>
+        {screen && screenBlade ? (
+          <section ref={screenRef} className="xp-screen" data-tone="green" aria-label={screenBlade.title}>
+            <h2 className="xp-screen-title">{screenBlade.title}</h2>
             <div className="xp-panel">
               <div className="blade-scroll xp-panel-scroll @container flex min-h-0 flex-col overflow-y-auto">
                 <BladeMenu
-                  bladeId={blade.id}
-                  items={items}
-                  feature={blade.feature}
+                  key={screenBlade.id}
+                  bladeId={screenBlade.id}
+                  items={screenBlade.menu}
+                  feature={screenBlade.feature}
                   active
                   onSubmenuChange={setSubmenu}
                   onPaneOptionsChange={setPaneOptions}
@@ -595,9 +809,9 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
 
         <footer className="xp-foot">
           <DeckLegend entries={legend} channels={!screen} />
-          {blade.tray ? (
+          {(screenBlade ?? blades[0])?.tray ? (
             <span className="xp-tray">
-              <TrayPill tray={blade.tray} />
+              <TrayPill tray={(screenBlade ?? blades[0]).tray!} />
             </span>
           ) : null}
           <HideMenu />
