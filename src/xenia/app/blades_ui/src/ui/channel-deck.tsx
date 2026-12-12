@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { BladeDef } from "./blade";
 import { BladeMenu, TrayPill } from "./blade-menu";
 import { GamerPicture } from "./gamercard";
@@ -9,7 +9,6 @@ import { getPreferences } from "./preferences";
 import { loadSounds, playSound, switchSound } from "./sound";
 import { toggleTheme, useTheme } from "./theme";
 import { Toast } from "./toast";
-import { AllGames } from "./all-games";
 import { FolderEditor } from "./folder-editor";
 import { Acknowledgements } from "./acknowledgements";
 import { PicturePicker } from "./picture-picker";
@@ -17,20 +16,25 @@ import { Achievements } from "./achievements";
 import { ManageContent } from "./manage-content";
 import { GamePatches } from "./game-patches";
 import { getNative, send, SHOWN_EVENT, type NativeState } from "../native";
+import { gameLibraryRow } from "../content/home";
+import { AllGames, GAME_OPTIONS_EVENT, openAllGames, sorted } from "./all-games";
+import { closeSubBlade } from "./sub-blade";
 import { t } from "../i18n";
 
 /* ==========================================================================
    The Experience theme: the same blades, laid out as the console's second
    dashboard laid out its own menus (2008).
 
-     start screen   Three channels down the top left, Home at the bottom of
-                    the list and the one the dashboard opens on, Profiles
-                    and Settings above it: the current one large, the ones
-                    above it smaller. ↑ ↓ change channel. Under them, the
-                    channel's cards as a row that recedes to the right; the
-                    card in front has the cursor, ← → move along.
-                      Home       its blade's rows, a card each
-                      Profiles   the same
+     start screen   Three channels down the top left, Home (the one the
+                    dashboard opens on), then Profiles and Settings above
+                    it: the current one large, the ones above it smaller.
+                    ↑ ↓ change channel, round and round: above Settings
+                    comes Home again. Under them, the channel's cards as a
+                    row that recedes to the right; the card in front has
+                    the cursor, ← → move along.
+                      Home       Open a game, All games, Game folders,
+                                 Install content, Manage content
+                      Profiles   its blade's rows, a card each
                       Settings   a card for each of the other blades
                     A on a card does what A does on its row (plays a game,
                     follows a link) or opens the settings screen; X opens a
@@ -50,14 +54,30 @@ import { t } from "../i18n";
 
 type ChannelId = "settings" | "profiles" | "home";
 
-/** Top to bottom, as the 2008 dashboard stacked its channels: Home last, at the bottom,
-    with the others above it. */
+/** Top to bottom, as the 2008 dashboard stacked its channels: Home
+    last, with the others above it (and, the list being endless, below it
+    too). */
 const CHANNELS: ChannelId[] = ["settings", "profiles", "home"];
 const HOME = CHANNELS.indexOf("home");
+const COUNT = CHANNELS.length;
+
+/** A position in the endless list of channels, as a channel. */
+const channelAt = (turn: number) => ((turn % COUNT) + COUNT) % COUNT;
+
+/** The shortest way round from channel `from` to channel `to`: ±1 with
+    three channels. */
+function shortestTurn(from: number, to: number): number {
+  const ahead = channelAt(to - from);
+  return ahead > COUNT / 2 ? ahead - COUNT : ahead;
+}
 
 /** The blades with a channel of their own; every other one is a card on
     Settings. */
 const ROW_CHANNELS: Record<string, ChannelId> = { home: "home", profiles: "profiles" };
+
+/** The game library's blade (home.tsx), no card of its own: its screen
+    shows a game's options, asked for with X in All games. */
+const LIBRARY = "games";
 
 /** A settings blade's card picture. */
 const BLADE_GLYPHS: Record<string, GlyphName> = {
@@ -101,7 +121,7 @@ function channelsOf(blades: BladeDef[]): Channel[] {
       row: item.id
     }));
   const settings: Card[] = blades
-    .filter((blade) => !(blade.id in ROW_CHANNELS))
+    .filter((blade) => !(blade.id in ROW_CHANNELS) && blade.id !== LIBRARY)
     .map((blade) => ({
       id: blade.id,
       label: blade.title,
@@ -124,7 +144,7 @@ function channelsOf(blades: BladeDef[]): Channel[] {
 }
 
 /** The channel a blade's settings screen belongs to. */
-const ownerOf = (blade: string): ChannelId => ROW_CHANNELS[blade] ?? "settings";
+const ownerOf = (blade: string): ChannelId => ROW_CHANNELS[blade] ?? (blade === LIBRARY ? "home" : "settings");
 
 // --- The row of cards -----------------------------------------------------------------
 
@@ -151,25 +171,57 @@ const CATCH_UP_MS = 70;
     than this, so the row glides rather than leaps. */
 const LEAD = 0.75;
 
+/** What a card was last given, so a frame writes only what changed: a
+    style write restyles that element, and cards out of sight change
+    nothing while the row moves. */
+type Placed = { visible: boolean; transform: string; opacity: string; fog: string; fogs: HTMLElement[] };
+const placed = new WeakMap<HTMLElement, Placed>();
+
 /** Places a card `k` positions behind the front one (fractional while the
     row moves; negative once passed, when it swings out past the camera). */
 function placeCard(el: HTMLElement, k: number) {
-  const z = STEP_Z * k;
-  if (k < -1.15 || k > DEEPEST || FOCAL + z < 120) {
+  let last = placed.get(el);
+  if (!last) {
+    last = {
+      visible: false,
+      transform: "",
+      opacity: "",
+      fog: "",
+      fogs: Array.from(el.querySelectorAll<HTMLElement>(".xp-card-fog"))
+    };
+    placed.set(el, last);
     el.style.visibility = "hidden";
-    return;
   }
+  const z = STEP_Z * k;
+  const visible = k >= -1.15 && k <= DEEPEST && FOCAL + z >= 120;
+  if (visible !== last.visible) {
+    el.style.visibility = visible ? "visible" : "hidden";
+    last.visible = visible;
+  }
+  if (!visible) return;
   const s = FOCAL / (FOCAL + z);
   const left = 640 + (FRONT_X + STEP_X * k - 640) * s;
   const bottom = 360 + (FRONT_BOTTOM + STEP_Y * k - 360) * s;
   const dx = (left - FRONT_X) / PX_PER_U;
   const dy = (bottom - CARD_H * s - (FRONT_BOTTOM - CARD_H)) / PX_PER_U;
-  el.style.visibility = "visible";
-  el.style.transform = `translate(calc(var(--u) * ${dx.toFixed(3)}), calc(var(--u) * ${dy.toFixed(3)})) scale(${s.toFixed(4)})`;
+  const transform = `translate(calc(var(--u) * ${dx.toFixed(3)}), calc(var(--u) * ${dy.toFixed(3)})) scale(${s.toFixed(4)})`;
+  if (transform !== last.transform) {
+    el.style.transform = transform;
+    last.transform = transform;
+  }
   // Fading out far back, and as it swings past the camera.
-  el.style.opacity = String(Math.max(0, Math.min(1, DEEPEST - k, 1 + (k + 0.35) / 0.7)));
-  el.style.zIndex = String(1000 - Math.round(k * 10));
-  el.style.setProperty("--fog", Math.max(0, Math.min(0.24, k * 0.04)).toFixed(3));
+  const opacity = Math.max(0, Math.min(1, DEEPEST - k, 1 + (k + 0.35) / 0.7)).toFixed(2);
+  if (opacity !== last.opacity) {
+    el.style.opacity = opacity;
+    last.opacity = opacity;
+  }
+  // The haze of distance, in steps: it is barely visible, and each change
+  // restyles the haze, not the card.
+  const fog = Math.max(0, Math.min(0.24, k * 0.04)).toFixed(2);
+  if (fog !== last.fog) {
+    for (const haze of last.fogs) haze.style.opacity = fog;
+    last.fog = fog;
+  }
 }
 
 function reducedMotion(): boolean {
@@ -186,6 +238,9 @@ function reducedMotion(): boolean {
  */
 function useCardRow(target: number, channel: string) {
   const cards = useRef<(HTMLElement | null)[]>([]);
+  // The row's element: marked while it moves, so the front card's picture
+  // waits to pop until the row comes to rest (experience.css).
+  const box = useRef<HTMLDivElement>(null);
   const row = useRef({ pos: target, frame: 0, last: 0 });
 
   const place = useCallback(() => {
@@ -217,8 +272,12 @@ function useCardRow(target: number, channel: string) {
       state.pos += (target - state.pos) * (1 - Math.exp(-dt / CATCH_UP_MS));
       if (Math.abs(target - state.pos) < 0.002) state.pos = target;
       place();
-      state.frame = state.pos === target ? 0 : requestAnimationFrame(step);
+      if (state.pos === target) {
+        state.frame = 0;
+        if (box.current) delete box.current.dataset.moving;
+      } else state.frame = requestAnimationFrame(step);
     };
+    if (state.pos !== target && box.current) box.current.dataset.moving = "true";
     state.last = 0;
     state.frame = requestAnimationFrame(step);
     return () => {
@@ -227,7 +286,7 @@ function useCardRow(target: number, channel: string) {
     };
   }, [target, place]);
 
-  return { cards, row };
+  return { cards, row, box };
 }
 
 /** What a card shows: its picture with the reflection under it, its words,
@@ -262,17 +321,23 @@ function valueText(card: Card): string {
   return typeof value === "string" || typeof value === "number" ? String(value) : "";
 }
 
-function CardTile({
+/** One card. Memoised: a step re-renders only the two cards whose place in
+    front changes, not every card on the channel. */
+const CardTile = memo(function CardTile({
   card,
+  index,
   front,
-  setRef,
-  onClick
+  register,
+  pick
 }: {
   card: Card;
+  index: number;
   front: boolean;
-  setRef: (el: HTMLElement | null) => void;
-  onClick: () => void;
+  register: (index: number, el: HTMLElement | null) => void;
+  pick: (index: number) => void;
 }) {
+  const setRef = (el: HTMLElement | null) => register(index, el);
+  const onClick = () => pick(index);
   const inner = (
     <>
       <span className={`xp-card-face${card.image ? " xp-card-face--image" : ""}`}>
@@ -287,7 +352,10 @@ function CardTile({
     className: "xp-card",
     "aria-current": front ? ("true" as const) : undefined,
     tabIndex: front ? 0 : -1,
-    "aria-label": [card.label, valueText(card)].filter(Boolean).join(", ")
+    "aria-label": [card.label, valueText(card)].filter(Boolean).join(", "),
+    // Nearer cards over further ones: the order never changes as the row
+    // moves, so it is set once, not on every frame.
+    style: { zIndex: 1000 - index }
   };
   return card.href ? (
     <a
@@ -310,7 +378,7 @@ function CardTile({
       {inner}
     </button>
   );
-}
+});
 
 /** The gradient and clip the cards' glossy glyphs draw with: white over
     lime, and a bright arc across the upper half. */
@@ -428,7 +496,10 @@ function fromHash(): [string, string] {
 export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: NativeState }) {
   const theme = useTheme();
   const channels = useMemo(() => channelsOf(blades), [blades]);
-  const [channel, setChannel] = useState(HOME);
+  // Where the endless list of channels stands: ↑ and ↓ turn it for ever,
+  // so above Settings comes Home again. Its channel is channelAt(turn).
+  const [turn, setTurn] = useState(HOME);
+  const channel = channelAt(turn);
   // The card with the cursor on each channel, kept while the page runs.
   const [focus, setFocus] = useState<Record<string, number>>({});
   const [screen, setScreen] = useState<Screen | null>(null);
@@ -438,33 +509,36 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
   const [submenu, setSubmenu] = useState(false);
   const hubRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
-  const lastPlaces = useRef<Record<string, number>>({});
 
   const current = channels[channel];
   const cards = current.cards;
   const index = Math.min(focus[current.id] ?? 0, Math.max(0, cards.length - 1));
-  const { cards: cardEls, row } = useCardRow(index, current.id);
+  const { cards: cardEls, row, box: cardsBox } = useCardRow(index, current.id);
   const screenBlade = screen ? blades.find((blade) => blade.id === screen.blade) : undefined;
 
   // Read inside the handlers without re-binding them on every move.
-  const live = useRef({ blades, channels, channel, index, screen });
-  live.current = { blades, channels, channel, index, screen };
+  const live = useRef({ blades, channels, channel, turn, index, screen, state });
+  live.current = { blades, channels, channel, turn, index, screen, state };
 
   const setCard = useCallback((id: ChannelId, at: number) => {
     setFocus((was) => (was[id] === at ? was : { ...was, [id]: at }));
   }, []);
 
-  const goToChannel = useCallback((next: number) => {
-    const { channel: at, channels: all } = live.current;
-    if (next < 0 || next >= all.length) {
-      playSound("bump");
-      return;
-    }
+  // ↑ (-1) or ↓ (+1), or further round from a click on a channel's name.
+  const turnChannels = useCallback((step: number) => {
+    const { turn: at, channels: all } = live.current;
+    const next = channelAt(at + step);
     playSound(switchSound(next));
-    setDirection(next > at ? 1 : -1);
-    setChannel(next);
+    setDirection(step > 0 ? 1 : -1);
+    setTurn(at + step);
     setScreen(null);
     if (window.location.hash !== `#${all[next].id}`) history.replaceState(null, "", `#${all[next].id}`);
+  }, []);
+
+  // Straight to a channel, the shortest way round (a link, or back from a
+  // settings screen).
+  const showChannel = useCallback((at: number) => {
+    setTurn((was) => was + shortestTurn(channelAt(was), at));
   }, []);
 
   const openScreen = useCallback((card: Card, options = false) => {
@@ -480,6 +554,18 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
     if (!open) return;
     const owner = ownerOf(open.blade);
     const at = live.current.channels.findIndex((c) => c.id === owner);
+    // A game's options go back to the library, at that game.
+    if (open.blade === LIBRARY) {
+      const rows = Array.from(screenRef.current?.querySelectorAll<HTMLElement>(".menu-row") ?? []);
+      const game = sorted(live.current.state.allGames, "alpha")[rows.findIndex((el) => el.dataset.focused === "true")];
+      setCard(owner, live.current.channels[at].cards.findIndex((card) => card.id === "all-games"));
+      showChannel(at);
+      playSound("back");
+      setScreen(null);
+      history.replaceState(null, "", `#${owner}`);
+      openAllGames(game?.path ?? "");
+      return;
+    }
     if (owner === "settings") {
       setCard(owner, live.current.channels[at].cards.findIndex((card) => card.blade === open.blade));
     } else {
@@ -488,25 +574,49 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
       const left = rows.findIndex((el) => el.dataset.focused === "true");
       if (left >= 0) setCard(owner, left);
     }
-    setChannel(at);
+    showChannel(at);
     playSound("back");
     setScreen(null);
     history.replaceState(null, "", `#${owner}`);
-  }, [setCard]);
+  }, [setCard, showChannel]);
+
+  // X in All games, under Experience: that game's options, on the library's
+  // settings screen.
+  useEffect(() => {
+    const onOptions = (event: Event) => {
+      const row = gameLibraryRow(live.current.state, (event as CustomEvent<string>).detail);
+      if (!row) return;
+      closeSubBlade();
+      showChannel(HOME);
+      history.replaceState(null, "", `#${LIBRARY}/${row}`);
+      setScreen({ blade: LIBRARY, row, options: true });
+    };
+    window.addEventListener(GAME_OPTIONS_EVENT, onOptions);
+    return () => window.removeEventListener(GAME_OPTIONS_EVENT, onOptions);
+  }, [showChannel]);
 
   // The settings screen took its row from the hash: drop the row again, so
   // a later state update can't put the cursor back on it, and move keyboard
   // focus into the list (blade-menu.tsx's own effects ran first, as a
-  // child's do). X on a card goes on to open the row's options.
+  // child's do). X on a card (or in All games) goes on to open the row's
+  // options.
   useEffect(() => {
     if (!screen) return;
     history.replaceState(null, "", `#${screen.blade}`);
-    const frame = window.requestAnimationFrame(() => {
+    // A game's pane fills in once its details arrive (askDetails), so X
+    // waits, a second at most, for the pane to have something to choose.
+    let tries = 0;
+    let frame = 0;
+    const openOptions = () => {
       const el = screenRef.current?.querySelector<HTMLElement>('.menu-row[data-focused="true"]');
-      el?.focus({ preventScroll: false });
-      if (screen.options && el) {
+      const pane = screenRef.current?.querySelector(".menu-detail:not([hidden])");
+      if (el && pane?.querySelector('button, a[href], input, [role="slider"]')) {
         el.dispatchEvent(new KeyboardEvent("keydown", { key: "x", bubbles: true, cancelable: true }));
-      }
+      } else if (++tries < 60) frame = window.requestAnimationFrame(openOptions);
+    };
+    frame = window.requestAnimationFrame(() => {
+      screenRef.current?.querySelector<HTMLElement>('.menu-row[data-focused="true"]')?.focus({ preventScroll: false });
+      if (screen.options) openOptions();
     });
     return () => window.cancelAnimationFrame(frame);
   }, [screen]);
@@ -566,16 +676,18 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
       const [id, rowId] = fromHash();
       const { blades: all, channels: list } = live.current;
       if (id === "settings") {
-        setChannel(CHANNELS.indexOf("settings"));
+        showChannel(CHANNELS.indexOf("settings"));
         setScreen(null);
         return;
       }
       const blade = all.find((b) => b.id === id);
       if (!blade) return;
       const owner = ownerOf(id);
-      setChannel(CHANNELS.indexOf(owner));
+      showChannel(CHANNELS.indexOf(owner));
       const rowAt = rowId ? blade.menu.findIndex((item) => item.id === rowId) : -1;
-      if (owner === "settings") {
+      if (id === LIBRARY) {
+        setScreen(rowAt >= 0 ? { blade: id, row: rowId, options: false } : null);
+      } else if (owner === "settings") {
         setCard(owner, list[CHANNELS.indexOf(owner)].cards.findIndex((card) => card.blade === id));
         const rowFound = rowAt >= 0 ? rowId : blade.menu[0]?.id;
         setScreen(rowFound ? { blade: id, row: rowFound, options: false } : null);
@@ -596,7 +708,7 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener(SHOWN_EVENT, onShown);
     };
-  }, [ids, setCard]);
+  }, [ids, setCard, showChannel]);
 
   const activate = useCallback(
     (at: number) => {
@@ -614,6 +726,27 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
       }
     },
     [cardEls, openScreen, setCard]
+  );
+
+  const register = useCallback(
+    (at: number, el: HTMLElement | null) => {
+      cardEls.current[at] = el;
+    },
+    [cardEls]
+  );
+
+  // A click on the front card chooses it; on one further back, brings it
+  // to the front.
+  const pick = useCallback(
+    (at: number) => {
+      const { channels: list, channel: on, index: front } = live.current;
+      if (at === front) activate(at);
+      else {
+        playSound("focus");
+        setCard(list[on].id, at);
+      }
+    },
+    [activate, setCard]
   );
 
   const moveCard = useCallback(
@@ -667,7 +800,7 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
         moveCard(key === "ArrowRight" ? 1 : -1, event.repeat);
       } else if (key === "ArrowUp" || key === "ArrowDown") {
         event.preventDefault();
-        if (!event.repeat) goToChannel(on + (key === "ArrowDown" ? 1 : -1));
+        if (!event.repeat) turnChannels(key === "ArrowDown" ? 1 : -1);
       } else if (isA) {
         event.preventDefault();
         if (!event.repeat) activate(at);
@@ -680,7 +813,7 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
         // B goes back to Home; there, nowhere further back.
         event.preventDefault();
         if (on === HOME) playSound("bump");
-        else goToChannel(HOME);
+        else turnChannels(shortestTurn(on, HOME));
       } else if (key === "Escape" && !event.repeat) {
         // The keyboard has no Guide button: Escape on the cards hides it.
         event.preventDefault();
@@ -690,7 +823,7 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activate, closeScreen, goToChannel, moveCard, openScreen]);
+  }, [activate, closeScreen, moveCard, openScreen, turnChannels]);
 
   // The legend tracks what the buttons do where the cursor stands.
   const front = cards[index];
@@ -722,17 +855,14 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
         dayNight
       ];
 
-  // The channel names: the current one, and the ones above it smaller. A
-  // name that moves by more than one place fades rather than travelling
-  // across the list (data-jump).
-  const names = channels.map((c, at) => {
-    const place = at - channel;
-    const before = lastPlaces.current[c.id];
-    return { c, at, place, jump: before !== undefined && Math.abs(before - place) > 1 };
-  });
-  useEffect(() => {
-    lastPlaces.current = Object.fromEntries(names.map(({ c, place }) => [c.id, place]));
-  });
+  // The channel names, as a window on the endless list: the current one,
+  // the others above it smaller, one more waiting out of sight at either
+  // end. Each is keyed by its place in the endless list, so turning it
+  // slides every name one place and brings the next one in.
+  const names: { key: number; at: number; place: number }[] = [];
+  for (let place = -COUNT; place <= 1; place += 1) {
+    names.push({ key: turn + place, at: channelAt(turn + place), place });
+  }
 
   return (
     <>
@@ -743,42 +873,30 @@ export function ChannelDeck({ blades, state }: { blades: BladeDef[]; state: Nati
       <div className="xp-frame" data-screen={screen ? "settings" : "cards"}>
         <div ref={hubRef} className="xp-hub" inert={screen ? true : undefined} aria-hidden={screen ? true : undefined}>
           <nav className="xp-channels" aria-label={t("legend.changeChannel")}>
-            {names.map(({ c, at, place, jump }) => (
+            {names.map(({ key, at, place }) => (
               <button
-                key={c.id}
+                key={key}
                 type="button"
                 className="xp-channel"
-                data-place={String(Math.max(-4, Math.min(2, place)))}
-                data-jump={jump ? "true" : undefined}
+                // The channel itself again, past the others above: out of
+                // sight, like the next one below.
+                data-place={place <= -COUNT ? "-4" : String(place)}
                 data-home={at === HOME ? "true" : undefined}
                 aria-current={place === 0 ? "true" : undefined}
+                aria-hidden={place <= -COUNT || place > 0 ? true : undefined}
                 tabIndex={-1}
-                onClick={() => (place === 0 ? undefined : goToChannel(at))}
+                onClick={() => (place < 0 && place > -COUNT ? turnChannels(place) : undefined)}
               >
-                {c.title}
+                {channels[at].title}
               </button>
             ))}
           </nav>
 
           <Player state={state} />
 
-          <div className="xp-cards" key={current.id} data-direction={direction > 0 ? "down" : "up"}>
+          <div ref={cardsBox} className="xp-cards" key={current.id} data-direction={direction > 0 ? "down" : "up"}>
             {cards.map((card, at) => (
-              <CardTile
-                key={card.id}
-                card={card}
-                front={at === index}
-                setRef={(el) => {
-                  cardEls.current[at] = el;
-                }}
-                onClick={() => {
-                  if (at === index) activate(at);
-                  else {
-                    playSound("focus");
-                    setCard(current.id, at);
-                  }
-                }}
-              />
+              <CardTile key={card.id} card={card} index={at} front={at === index} register={register} pick={pick} />
             ))}
             {cards.length > 0 ? (
               <span className="xp-card-count" aria-hidden="true">

@@ -21,7 +21,7 @@ function App() {
   const { gameList } = usePreferences();
   // Experience lays the same blades out as channels of tiles (channel-deck.tsx).
   const experience = useSkin() === "experience";
-  const blades = useMemo(() => buildBlades(state, gameList), [state, language, gameList]);
+  const blades = useMemo(() => buildBlades(state, gameList, experience), [state, language, gameList, experience]);
   if (!state.connected) return <DashboardBackdrop />;
   return (
     <>

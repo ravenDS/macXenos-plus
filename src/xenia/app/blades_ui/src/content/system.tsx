@@ -68,9 +68,9 @@ const PRIVACY_SECURITY_SETTINGS = "x-apple.systempreferences:com.apple.preferenc
 
 const folderValue = (v: unknown) => (String(v) ? t("folder.custom") : t("folder.default"));
 
-export function system(state: NativeState): BladeDef {
+export function system(state: NativeState, experience = false): BladeDef {
   // The dashboard's own settings first, then the console's.
-  const dashboardRows = dashboard(state).menu.map((item, index) =>
+  const dashboardRows = dashboard(state, experience).menu.map((item, index) =>
     index === 0 ? { ...item, section: t("dashboard.section") } : item
   );
   return {

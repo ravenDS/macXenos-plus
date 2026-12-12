@@ -213,17 +213,22 @@ console's deeper Games green, Xbox LIVE orange and Media blue. At night every
 Classic surface takes Night's tint.
 Experience lays the same blades out as the 2008 dashboard laid out its menus
 (`src/ui/channel-deck.tsx`, `src/ui/channel-backdrop.tsx`, `src/styles/experience.css`): a
-green sky over a grey floor, and three channels down the top left, Home at the
-bottom with Profiles and Settings above it (↑ ↓). Home and Profiles hold their
-blades' rows as cards; Settings holds a card for each of the other blades. The
-cards recede to the right in the console's own perspective (← →), the one in
-front with the cursor, its glossy picture popping forward then floating; the
-row follows the cursor frame by frame, so holding a direction glides. A on a
-card does what A does on its row, or opens a settings screen: a blade's own
-menu on a slate panel, its cursor a lime bar, B back to the card. Sub-blades
-open as the same panel over the dimmed dashboard. Night darkens the sky, the
-floor and the panels. It is drawn in CSS and SVG of our own, with the blades'
-glyphs and Selawik: none of the console's own art. Y switches between Day and
+green sky over a grey floor, and three channels down the top left, Home with
+Profiles and Settings above it, round and round (↑ ↓: above Settings comes Home
+again). Home holds Open a game, All games, Game folders, Install content and
+Manage content (and Now playing while a game runs); Profiles holds its blade's
+rows; Settings a card for each of the other blades. The cards recede to the
+right in the console's own perspective (← →), the one in front with the
+cursor, its glossy picture popping forward then floating once the row is at
+rest; the row follows the cursor frame by frame, each card on a layer of its
+own, so holding a direction glides. A on a card does what A does on its row,
+or opens a settings screen: a blade's own menu on a slate panel, its cursor a
+lime bar, B back to the card. Sub-blades open as the same panel over the dimmed
+dashboard. All games is always a list under Experience: Y changes its order and X
+opens a game's options on a settings screen, B back to the library at that
+game; Game list has nothing to choose, the games being in All games. Night
+darkens the sky, the floor and the panels. It is drawn in CSS and SVG of our
+own, with the blades' glyphs and Selawik: none of the console's own art. Y switches between Day and
 Night in every theme.
 System > Color vision offers Off, Red–green, and Blue–yellow palettes. The
 accessible palettes use neutral surfaces, contrasting selection fills and focus outlines,

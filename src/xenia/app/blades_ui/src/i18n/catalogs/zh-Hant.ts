@@ -262,6 +262,7 @@ export default {
   "dashboard.pause": "暫停遊戲",
   "dashboard.pause.detail": "儀表板打開期間會凍結遊戲，在你返回之前遊戲中不會有任何進展。遊戲也會收到主機本身的通知，大多數遊戲會藉此自行暫停。",
   "dashboard.gameList.detail": "「在首頁列出」會在首頁末尾列出所有遊戲，上次玩過的遊戲顯示在上方。「遊戲庫分頁」會像 Xbox 360 一樣，把遊戲放在從「所有遊戲」開啟的獨立分頁中，首頁則顯示最近玩過的 8 款。",
+  "dashboard.gameList.experience": "Experience 會把所有遊戲放在首頁的「所有遊戲」卡片中。若要在首頁列出遊戲，請在主題中選擇 macXenos 或經典。",
   "dashboard.notifications": "通知",
   "dashboard.notifications.detail": "「設定已儲存」出現的位置。Xbox 360 會將它顯示在下方中央。",
   "dashboard.language.detail": "這些分頁的語言。遊戲使用的是主機語言，位於「語言與地區」中。",

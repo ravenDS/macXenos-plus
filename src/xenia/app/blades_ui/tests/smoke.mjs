@@ -226,9 +226,12 @@ const tests = {
     const screenRow = "document.querySelector('.xp-screen .menu-row[data-focused=true] span')?.textContent";
     expect((await page.eval("document.documentElement.dataset.skin")) === "experience", "Experience did not apply");
     expect(!(await page.eval("!!document.querySelector('.deck')")), "the blades are drawn under Experience");
-    const names = await page.eval("[...document.querySelectorAll('.xp-channel')].map((e) => e.textContent).join(' | ')");
-    expect(names === "Settings | Profiles | Home", `channels read ${names}`);
+    const shown = "[...document.querySelectorAll('.xp-channel:not([aria-hidden])')].map((e) => e.textContent).join(' | ')";
+    expect((await page.eval(shown)) === "Settings | Profiles | Home", `channels read ${await page.eval(shown)}`);
     expect((await page.eval(channel)) === "Home", `opened on ${await page.eval(channel)}`);
+    // Home's cards, in the theme's order.
+    const home = await page.eval(labels);
+    expect(home === "Open a game | All games | Game folders | Install content | Manage content", `Home holds ${home}`);
     // ← → go along the row, and stop at its first card.
     const first = await page.eval(front);
     await page.key("ArrowRight");
@@ -237,13 +240,17 @@ const tests = {
     await page.key("ArrowLeft");
     await page.key("ArrowLeft");
     expect((await page.eval(front)) === first, `← went to ${await page.eval(front)}`);
-    // Home is the bottom channel: ↓ stays, ↑ goes to Profiles, then Settings.
+    // The channels go round: ↓ from Home is Settings, ↑ Profiles then
+    // Settings, and above Settings is Home again.
     await page.key("ArrowDown");
-    expect((await page.eval(hash)) === "#home", `↓ from Home went to ${await page.eval(hash)}`);
+    expect((await page.eval(hash)) === "#settings", `↓ from Home went to ${await page.eval(hash)}`);
+    await page.key("ArrowUp");
+    expect((await page.eval(hash)) === "#home", `↑ went back to ${await page.eval(hash)}`);
     await page.key("ArrowUp");
     expect((await page.eval(hash)) === "#profiles", `↑ went to ${await page.eval(hash)}`);
     await page.key("ArrowUp");
     expect((await page.eval(channel)) === "Settings", `↑↑ went to ${await page.eval(channel)}`);
+    expect((await page.eval(shown)) === "Profiles | Home | Settings", `above Settings: ${await page.eval(shown)}`);
     // Settings holds a card for each of the other blades.
     const settings = await page.eval(labels);
     expect(settings === "Graphics | Controller | Audio & CPU | System | Advanced", `Settings holds ${settings}`);
@@ -260,6 +267,7 @@ const tests = {
     // B on another channel goes back to Home.
     await page.key("b");
     expect((await page.eval(hash)) === "#home", `B went to ${await page.eval(hash)}`);
+    expect((await page.eval(shown)) === "Settings | Profiles | Home", `back on Home: ${await page.eval(shown)}`);
     // A row's card opens its blade's screen at that row, and B comes back
     // to the card of the row it left.
     await page.key("ArrowUp");
@@ -289,6 +297,50 @@ const tests = {
     expect((await page.eval("document.documentElement.dataset.theme")) !== before, "Y did not switch style");
     expect((await page.eval("document.documentElement.dataset.skin")) === "experience", "Y left Experience");
     await page.eval("localStorage.removeItem('macxenos-skin'); localStorage.removeItem('macxenos-theme')");
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
+  },
+
+  async "Experience's library sorts with Y and opens a game's options with X"(page, base) {
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
+    await page.open(base, "#home");
+    await page.eval("localStorage.setItem('macxenos-skin', 'experience')");
+    await page.open(base, "#home");
+    // All games, the second card, opens the library.
+    await page.key("ArrowRight");
+    await page.key("Enter");
+    expect(await page.eval("!!document.querySelector('.subblade-layer')"), "All games did not open the library");
+    const legend = await page.eval(subLegend);
+    expect(legend.includes("Sort") && legend.includes("Game options"), `the library's legend reads ${legend}`);
+    expect(!(await page.eval("!!document.querySelector('.game-cards')")), "the library is not a list under Experience");
+    // Y changes the order, not the style.
+    const style = await page.eval("document.documentElement.dataset.theme");
+    await page.key("y");
+    const sorted = await page.eval(subLegend);
+    expect(sorted !== legend, `Y left the order as ${sorted}`);
+    expect((await page.eval("document.documentElement.dataset.theme")) === style, "Y changed the style in the library");
+    // X opens the game's options on its settings screen; B, B goes back to
+    // the library, at that game. (One the mock has details for.)
+    for (let i = 0; i < 30 && (await page.eval(focusedSubRow)) !== "Just Cause 2"; i++) await page.key("ArrowDown");
+    const game = await page.eval(focusedSubRow);
+    expect(game === "Just Cause 2", `no Just Cause 2 in the library (on ${game})`);
+    await page.key("x");
+    // The options open once the game's details are in.
+    await page.eval("new Promise((r) => setTimeout(r, 600))");
+    expect(!(await page.eval("!!document.querySelector('.subblade-layer[data-entered]')")), "the library stayed open");
+    expect((await page.eval("document.querySelector('.xp-screen .menu-row[data-focused=true] span')?.textContent")) === game,
+      `the options are for ${await page.eval("document.querySelector('.xp-screen .menu-row[data-focused=true] span')?.textContent")}, not ${game}`);
+    expect((await page.eval("document.documentElement.dataset.submenu")) === "on", "X did not open the game's options");
+    await page.key("b");
+    await page.key("b");
+    await page.eval("new Promise((r) => setTimeout(r, 300))");
+    expect(await page.eval("!!document.querySelector('.subblade-layer[data-entered]')"), "B did not bring the library back");
+    expect((await page.eval(focusedSubRow)) === game, `the library came back at ${await page.eval(focusedSubRow)}, not ${game}`);
+    // There is no game list to choose under Experience.
+    await page.open(base, "#system/game-list");
+    const pane = await page.eval("document.querySelector('.xp-screen .menu-detail:not([hidden])')?.textContent");
+    expect(pane.includes("All games") && !(await page.eval("!!document.querySelector('.xp-screen .menu-detail:not([hidden]) [role=radio]')")),
+      `Game list under Experience reads ${pane}`);
+    await page.eval("localStorage.removeItem('macxenos-skin'); localStorage.removeItem('macxenos.allGames.sort')");
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
   },
 
@@ -771,7 +823,8 @@ const tests = {
     expect((await page.eval(subLegend)).includes("Press X again to unlock all"), `legend: ${await page.eval(subLegend)}`);
     expect((await page.eval(summary)).startsWith("3 of 8"), "unlocked all on the first X");
     await page.key("x");
-    await page.eval("new Promise((r) => setTimeout(r, 200))");
+    // The options open once the game's details are in.
+    await page.eval("new Promise((r) => setTimeout(r, 600))");
     expect((await page.eval(summary)) === "8 of 8 unlocked · 180 of 180 gamerscore", `after all: ${await page.eval(summary)}`);
     // With every one unlocked, X locks them all instead, also on a second X.
     expect(!(await page.eval(subLegend)).includes("Unlock all"), "Unlock all offered with nothing locked");
@@ -780,7 +833,8 @@ const tests = {
     expect((await page.eval(subLegend)).includes("Press X again to lock all"), `legend: ${await page.eval(subLegend)}`);
     expect((await page.eval(summary)).startsWith("8 of 8"), "locked all on the first X");
     await page.key("x");
-    await page.eval("new Promise((r) => setTimeout(r, 200))");
+    // The options open once the game's details are in.
+    await page.eval("new Promise((r) => setTimeout(r, 600))");
     expect((await page.eval(summary)) === "0 of 8 unlocked · 0 of 180 gamerscore", `after lock all: ${await page.eval(summary)}`);
     expect((await page.eval(subLegend)).includes("Unlock all"), "Unlock all not back once some are locked");
     // B goes back to the games, with the counts updated.
@@ -848,7 +902,8 @@ const tests = {
     await page.key("a");
     await page.key("x");
     await page.key("x");
-    await page.eval("new Promise((r) => setTimeout(r, 200))");
+    // The options open once the game's details are in.
+    await page.eval("new Promise((r) => setTimeout(r, 600))");
     expect((await page.eval(summary)).startsWith("3 of 8"), `changed while playing: ${await page.eval(summary)}`);
     const legend = await page.eval(subLegend);
     expect(!legend.includes("Unlock") && !legend.includes("Lock"), `legend offers changes: ${legend}`);
@@ -905,7 +960,8 @@ const tests = {
     expect((await page.eval(subLegend)).includes("Press X again to delete"), `legend: ${await page.eval(subLegend)}`);
     expect((await page.eval(names)).startsWith("Revolution"), "deleted on the first X");
     await page.key("x");
-    await page.eval("new Promise((r) => setTimeout(r, 200))");
+    // The options open once the game's details are in.
+    await page.eval("new Promise((r) => setTimeout(r, 600))");
     expect((await page.eval(names)) === "Uprising | Title Update 18", `after delete: ${await page.eval(names)}`);
     // While a game runs it can only be looked at.
     await page.eval(`import("/src/mock.ts").then(({ mockState }) => {

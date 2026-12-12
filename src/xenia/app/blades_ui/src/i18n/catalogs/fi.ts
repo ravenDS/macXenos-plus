@@ -262,6 +262,7 @@ export default {
   "dashboard.pause": "Pysäytä pelit",
   "dashboard.pause.detail": "Pysäyttää pelin, kun tämä koontinäyttö on auki, joten pelissä ei tapahdu mitään ennen kuin palaat. Peli saa myös konsolin oman ilmoituksen, jonka useimmat käyttävät pysäyttääkseen itsensä.",
   "dashboard.gameList.detail": "Lista Kodissa näyttää kaikki pelit Kodin lopussa ja viimeksi pelaamasi pelin ylempänä. Kirjastovälilehti kokoaa ne omalle välilehdelleen, joka avataan kohdasta Kaikki pelit, kuten Xbox 360:llä, ja näyttää Kodissa kahdeksan viimeisintä peliäsi.",
+  "dashboard.gameList.experience": "Experience kokoaa kaikki pelit kohtaan Kaikki pelit, Kodin korttiin. Jos haluat ne Kotiin luetteloksi, valitse teemaksi macXenos tai Klassinen.",
   "dashboard.notifications": "Ilmoitukset",
   "dashboard.notifications.detail": "Missä ”Asetus tallennettu” näkyy. Xbox 360 näytti sen alhaalla keskellä.",
   "dashboard.language.detail": "Näiden välilehtien kieli. Pelit käyttävät konsolin kieltä, joka on kohdassa Kieli ja alue.",

@@ -294,7 +294,81 @@ export function dashboardShortcuts(state: NativeState): string {
   return formatList(ways, "disjunction");
 }
 
-export function home(state: NativeState, gameList: GameListPref): BladeDef {
+/** Home under Experience: its cards, in the order the theme sets them. Now playing
+    comes first while a game runs; the games themselves are in All games. */
+function cardsHome(state: NativeState, nowPlaying: MenuItem[]): BladeDef {
+  const menu: MenuItem[] = [
+    ...nowPlaying,
+    {
+      id: "open",
+      label: t("home.open"),
+      glyph: "disc",
+      heading: t("home.open"),
+      detail: (
+        <>
+          <p>{t("home.open.detail")}</p>
+          <Aside>{t("home.open.hint")}</Aside>
+        </>
+      ),
+      onSelect: () => send({ op: "openGame" })
+    },
+    {
+      id: "all-games",
+      label: t("home.allGames"),
+      glyph: "blocks",
+      value: state.allGames.length ? <>{state.allGames.length}</> : undefined,
+      heading: t("home.allGames"),
+      detail: <p>{t("home.allGames.detail")}</p>,
+      onSelect: () => openAllGames()
+    },
+    {
+      id: "game-folders",
+      label: t("home.gameFolders"),
+      glyph: "folder",
+      value: <GameFoldersValue />,
+      heading: t("home.gameFolders"),
+      detail: <GameFoldersPane />
+    },
+    {
+      id: "install",
+      label: t("home.install"),
+      glyph: "layers",
+      heading: t("home.install"),
+      detail: <p>{t("home.install.detail")}</p>,
+      onSelect: () => send({ op: "installContent" })
+    },
+    {
+      id: "manage-content",
+      label: t("home.manageContent"),
+      glyph: "wrench",
+      heading: t("home.manageContent"),
+      detail: <p>{t("home.manageContent.detail")}</p>,
+      onSelect: () => openManageContent()
+    }
+  ];
+  return { id: "home", label: t("home.tab"), title: t("channel.home"), tone: "green", menu };
+}
+
+/** The game library as a blade, for Experience: its settings screen shows a game's
+    pane when X in All games asks for its options. Every game, A to Z; a
+    row's id is its place in that order (gameLibraryRow). */
+export function gameLibrary(state: NativeState): BladeDef {
+  return {
+    id: "games",
+    label: t("allGames.title"),
+    title: t("allGames.title"),
+    tone: "green",
+    menu: sorted(state.allGames, "alpha").map((game, index) => gameRow(`game-${index}`, game, titleOf(game)))
+  };
+}
+
+/** The library blade's row for the game at `path`, if it is there. */
+export function gameLibraryRow(state: NativeState, path: string): string {
+  const index = sorted(state.allGames, "alpha").findIndex((game) => game.path === path);
+  return index < 0 ? "" : `game-${index}`;
+}
+
+export function home(state: NativeState, gameList: GameListPref, experience = false): BladeDef {
   const menu: MenuItem[] = [];
   // Every game listed on Home (Dashboard › Game list); otherwise the games
   // are on the library's blade, and Home is as it always was.
@@ -339,6 +413,8 @@ export function home(state: NativeState, gameList: GameListPref): BladeDef {
       }
     );
   }
+
+  if (experience) return cardsHome(state, menu);
 
   // The game played last, or the recent ones on the library's blade. While
   // a game runs, Now playing stands where Last played would, and that game

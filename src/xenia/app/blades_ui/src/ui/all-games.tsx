@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { send, useNative, type RecentTitle } from "../native";
 import { whenPlayed } from "../content/home";
 import type { BladeTone } from "./blade";
 import { playSound } from "./sound";
-import { closeSubBlade, openSubBlade, SubBlade } from "./sub-blade";
+import { closeSubBlade, openSubBlade, SubBlade, useSubBladeOpen } from "./sub-blade";
+import { useSkin } from "./theme";
 import { showToast } from "./toast";
 import { t, type MessageKey } from "../i18n";
 
@@ -13,9 +14,22 @@ import { t, type MessageKey } from "../i18n";
  * (each row the game's icon, its name, and its achievements and gamerscore
  * when a signed-in profile has them) or a grid of cards with the same on
  * each. A plays, B goes back, X changes the order, Y changes the view.
+ *
+ * Under Experience it is always the list: Y changes the order, and X asks for the
+ * game's options (GAME_OPTIONS_EVENT), which channel-deck.tsx shows on a
+ * settings screen before bringing the library back at that game.
  */
 
-export const openAllGames = () => openSubBlade("all-games");
+/** The game the library opens on next, by path, if not its first. */
+let landing = "";
+
+export const openAllGames = (path = "") => {
+  landing = path;
+  openSubBlade("all-games");
+};
+
+/** Under Experience, X in the library: detail is the game's path. */
+export const GAME_OPTIONS_EVENT = "game-options";
 
 /** X steps through these in this order: the two orders, then each backwards. */
 const SORTS = ["recent", "alpha", "leastRecent", "alphaReverse"] as const;
@@ -75,11 +89,28 @@ export function sorted(games: RecentTitle[], sort: Sort): RecentTitle[] {
 
 export function AllGames({ tone }: { tone: BladeTone }) {
   const { allGames, gameFolders, profiles } = useNative();
+  const experience = useSkin() === "experience";
   // The tab says whose library this is, not only who is signed in.
   const player = profiles.find((profile) => profile.slot === 0);
   const [sort, setSort] = useState<Sort>(() => saved(SORT_KEY, SORTS, "recent"));
-  const [view, setView] = useState<View>(() => saved(VIEW_KEY, ["list", "cards"] as const, "list"));
+  const [chosenView, setView] = useState<View>(() => saved(VIEW_KEY, ["list", "cards"] as const, "list"));
+  const view: View = experience ? "list" : chosenView;
   const games = sorted(allGames, sort);
+  const [focus, setFocus] = useState(0);
+  // Opened again on a game (back from its options): the list starts there.
+  const open = useSubBladeOpen("all-games");
+  const [returnTo, setReturnTo] = useState("");
+  useEffect(() => {
+    setReturnTo(open ? landing : "");
+    if (open) landing = "";
+  }, [open]);
+  const returnAt = returnTo ? Math.max(0, games.findIndex((game) => game.path === returnTo)) : 0;
+  const gameOptions = () => {
+    const game = games[focus];
+    if (!game) return;
+    playSound("select");
+    window.dispatchEvent(new CustomEvent(GAME_OPTIONS_EVENT, { detail: game.path }));
+  };
 
   const play = (index: number) => {
     const game = games[index];
@@ -127,20 +158,31 @@ export function AllGames({ tone }: { tone: BladeTone }) {
       tabLabel={player?.gamertag ? t("allGames.tab.player", { name: player.gamertag }) : t("allGames.tab")}
       count={games.length}
       onActivate={play}
-      onX={changeSort}
-      onY={changeView}
+      onX={experience ? gameOptions : changeSort}
+      onY={experience ? changeSort : changeView}
+      onFocusChange={setFocus}
       grid={view === "cards"}
-      resetKey={sort}
+      resetKey={`${sort}|${returnTo}`}
+      resetFocus={returnAt}
       legend={() => ({
-        left: [
-          // Y names the view it changes to; X the order in force.
-          ...(games.length
-            ? [{ button: "y" as const, label: t(VIEW_LABEL[view === "list" ? "cards" : "list"]), onClick: changeView }]
-            : []),
-          ...(games.length > 1
-            ? [{ button: "x" as const, label: t("allGames.sort", { order: t(SORT_LABEL[sort]) }), onClick: changeSort }]
-            : [])
-        ],
+        left: experience
+          ? [
+              // Y changes the order (it names the one in force); X opens
+              // the game's options.
+              ...(games.length > 1
+                ? [{ button: "y" as const, label: t("allGames.sort", { order: t(SORT_LABEL[sort]) }), onClick: changeSort }]
+                : []),
+              ...(games.length ? [{ button: "x" as const, label: t("legend.gameOptions"), onClick: gameOptions }] : [])
+            ]
+          : [
+              // Y names the view it changes to; X the order in force.
+              ...(games.length
+                ? [{ button: "y" as const, label: t(VIEW_LABEL[view === "list" ? "cards" : "list"]), onClick: changeView }]
+                : []),
+              ...(games.length > 1
+                ? [{ button: "x" as const, label: t("allGames.sort", { order: t(SORT_LABEL[sort]) }), onClick: changeSort }]
+                : [])
+            ],
         right: [
           { button: "b", label: t("legend.back") },
           ...(games.length ? [{ button: "a" as const, label: t("legend.select") }] : [])

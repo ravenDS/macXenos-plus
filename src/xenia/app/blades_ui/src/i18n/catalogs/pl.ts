@@ -262,6 +262,7 @@ export default {
   "dashboard.pause": "Wstrzymuj gry",
   "dashboard.pause.detail": "Zamraża grę, gdy ten pulpit jest otwarty, więc nic się w niej nie dzieje, dopóki nie wrócisz. Gry dostają też powiadomienie konsoli, którego większość używa, aby same się wstrzymać.",
   "dashboard.gameList.detail": "Lista na karcie start pokazuje wszystkie gry na końcu karty start, a ostatnio graną grę wyżej. Karta biblioteki umieszcza je na osobnej karcie, otwieranej z pozycji Wszystkie gry, jak na Xbox 360, a na karcie start pokazuje osiem ostatnich gier.",
+  "dashboard.gameList.experience": "Experience trzyma wszystkie gry w kafelku Wszystkie gry na ekranie Start. Aby wyświetlić je na liście na ekranie Start, wybierz motyw macXenos lub Klasyczny.",
   "dashboard.notifications": "Powiadomienia",
   "dashboard.notifications.detail": "Gdzie pojawia się „Zapisano ustawienie”. Xbox 360 pokazywał to na dole pośrodku.",
   "dashboard.language.detail": "Język tych kart. Gry używają języka konsoli, ustawianego w sekcji „Język i region”.",

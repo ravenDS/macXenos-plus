@@ -261,18 +261,17 @@
   opacity: 0;
 }
 
-/* The next channel waits under the current one, out of sight; channels
-   further on wait there too, and jump rather than travel. */
-.xp-channel[data-place="1"],
-.xp-channel[data-place="2"] {
+/* The next channel waits under the current one, out of sight, and the one
+   past the others above waits over them (data-place -4): turning the list
+   brings one or the other in. */
+.xp-channel[data-place="1"] {
   transform: translateY(calc(var(--u) * 18.5));
   opacity: 0;
   pointer-events: none;
 }
 
-.xp-channel[data-place="2"],
-.xp-channel[data-jump] {
-  transition-property: opacity;
+.xp-channel[data-place="-4"] {
+  pointer-events: none;
 }
 
 /* The home channel's marker: a small square before its name. */
@@ -394,6 +393,9 @@
   visibility: hidden;
   pointer-events: auto;
   cursor: pointer;
+  /* Each card on a layer of its own: moving and scaling it is then the
+     compositor's work, and nothing is painted again while the row glides. */
+  will-change: transform;
 }
 
 .xp-card:focus-visible {
@@ -562,16 +564,18 @@
   background: radial-gradient(140% 70% at 30% -18%, rgba(255, 255, 255, 0.5) 0%, rgba(255, 255, 255, 0.16) 62%, transparent 63%);
 }
 
-/* The card in front: its picture pops forward, then floats, as the
-   console's focused card did (its Focus and FocusLoop timelines, at 30
-   frames a second). The reflection floats the other way. */
-.xp-card[aria-current="true"] .xp-card-icon {
+/* The card in front: once the row is at rest its picture pops forward,
+   then floats, as the console's focused card did (its Focus and FocusLoop
+   timelines, at 30 frames a second). The reflection floats the other way. */
+/* While the row moves (data-moving) nothing pops: each pop puts a picture
+   on a layer of its own, which would repaint the card on every step. */
+.xp-cards:not([data-moving]) .xp-card[aria-current="true"] .xp-card-icon {
   animation:
     xp-icon-focus 430ms var(--xp-ease),
     xp-icon-float 2130ms ease-in-out 430ms infinite alternate;
 }
 
-.xp-card[aria-current="true"] .xp-card-icon-reflection {
+.xp-cards:not([data-moving]) .xp-card[aria-current="true"] .xp-card-icon-reflection {
   animation: xp-icon-float-reflected 2130ms ease-in-out 430ms infinite alternate;
 }
 
@@ -636,12 +640,12 @@
   white-space: nowrap;
 }
 
-/* Cards further back sit in the sky's haze (--fog, set per card). */
+/* Cards further back sit in the sky's haze (its opacity set per card). */
 .xp-card-fog {
   position: absolute;
   inset: 0;
   background: var(--xp-card-fog);
-  opacity: var(--fog, 0);
+  opacity: 0;
   pointer-events: none;
 }
 

@@ -115,7 +115,7 @@ function SoundRowValue() {
 
 /** The blades' own look and sound, as on the site's Preferences blade. They
     lead the System blade (system.tsx) under a "Dashboard" heading. */
-export function dashboard(state: NativeState): BladeDef {
+export function dashboard(state: NativeState, experience = false): BladeDef {
   return {
     id: "dashboard",
     label: t("dashboard.tab"),
@@ -187,12 +187,15 @@ export function dashboard(state: NativeState): BladeDef {
       },
       {
         // Every game on Home (home.tsx), or on the game library's own blade.
+        // Experience keeps them in All games: there is nothing to choose.
         id: "game-list",
         label: t("pref.gameList"),
         glyph: "blocks",
-        value: <PreferenceValue pref="gameList" />,
+        value: experience ? <>{t("home.allGames")}</> : <PreferenceValue pref="gameList" />,
         heading: t("pref.gameList"),
-        detail: (
+        detail: experience ? (
+          <p>{t("dashboard.gameList.experience")}</p>
+        ) : (
           <>
             <p>{t("dashboard.gameList.detail")}</p>
             <PreferenceOptions pref="gameList" />

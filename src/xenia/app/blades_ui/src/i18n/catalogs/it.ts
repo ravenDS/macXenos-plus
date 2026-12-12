@@ -262,6 +262,7 @@ export default {
   "dashboard.pause": "Metti in pausa i giochi",
   "dashboard.pause.detail": "Blocca il gioco mentre questa dashboard è aperta, così non succede nulla finché non torni. I giochi ricevono anche l’avviso della console, che quasi tutti usano per mettersi in pausa da soli.",
   "dashboard.gameList.detail": "Elenco nella Home mostra tutti i giochi in fondo alla Home, con l’ultimo che hai giocato più in alto. Scheda libreria li mette in una scheda a parte, aperta da Tutti i giochi, come su Xbox 360, e mostra i tuoi otto più recenti nella Home.",
+  "dashboard.gameList.experience": "Experience raccoglie tutti i giochi in Tutti i giochi, un riquadro della Home. Per elencarli nella Home, scegli macXenos o Classico in Tema.",
   "dashboard.notifications": "Notifiche",
   "dashboard.notifications.detail": "Dove compare “Impostazione salvata”. Xbox 360 la mostrava in basso al centro.",
   "dashboard.language.detail": "La lingua di queste schede. I giochi usano la lingua della console, in Lingua e regione.",

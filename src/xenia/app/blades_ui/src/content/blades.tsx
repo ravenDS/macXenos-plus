@@ -8,7 +8,7 @@ import { audio } from "./audio";
 import { controller } from "./controller";
 import { cpu } from "./cpu";
 import { graphics } from "./graphics";
-import { home } from "./home";
+import { gameLibrary, home } from "./home";
 import { profiles } from "./profiles";
 import { system } from "./system";
 
@@ -38,15 +38,18 @@ function audioAndCpu(state: NativeState): BladeDef {
   };
 }
 
-export function buildBlades(state: NativeState, gameList: GameListPref): BladeDef[] {
+/** The blades; under Experience (channel-deck.tsx) Home takes that theme's cards and
+    the game library comes too, for the games' own settings screens. */
+export function buildBlades(state: NativeState, gameList: GameListPref, experience = false): BladeDef[] {
   const blades = [
-    home(state, gameList),
+    home(state, gameList, experience),
     graphics(state),
     controller(state),
     audioAndCpu(state),
     profiles(state),
-    system(state),
-    advanced(state)
+    system(state, experience),
+    advanced(state),
+    ...(experience ? [gameLibrary(state)] : [])
   ];
 
   // A change that only applies at the next launch, made while a game runs:

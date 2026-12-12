@@ -262,6 +262,7 @@ export default {
   "dashboard.pause": "Pausar jogos",
   "dashboard.pause.detail": "Congela o jogo enquanto este painel está aberto, para que nada aconteça nele até você voltar. Os jogos também recebem o aviso do próprio console, que a maioria usa para se pausar.",
   "dashboard.gameList.detail": "Lista no Início mostra todos os jogos no fim do Início, com o último que você jogou mais acima. Aba da biblioteca coloca os jogos em uma aba própria, aberta em Todos os jogos, como no Xbox 360, e mostra seus oito mais recentes no Início.",
+  "dashboard.gameList.experience": "Experience reúne todos os jogos em Todos os jogos, um bloco do Início. Para listá-los no Início, escolha macXenos ou Clássico em Tema.",
   "dashboard.notifications": "Notificações",
   "dashboard.notifications.detail": "Onde “Preferência salva” aparece. O Xbox 360 a mostrava embaixo, no centro.",
   "dashboard.language.detail": "O idioma destas abas. Os jogos usam o idioma do console, em Idioma e região.",
