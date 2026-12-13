@@ -1,7 +1,7 @@
 import type { BladeDef } from "../ui/blade";
 import type { MenuItem } from "../ui/blade-menu";
 import { AppIcon } from "../ui/app-icon";
-import { openAllGames, sorted, titleOf } from "../ui/all-games";
+import { openAllGames, sorted, titleOf, type Sort } from "../ui/all-games";
 import { formatBytes, openManageContent } from "../ui/manage-content";
 import { openFolderEditor } from "../ui/folder-editor";
 import { openGamePatches } from "../ui/game-patches";
@@ -384,15 +384,18 @@ function cardsHome(state: NativeState, nowPlaying: MenuItem[], skin: CardSkin): 
 export const GAME_LIBRARY = "games";
 
 /** The game library as a blade, for Experience, Kinetic and Subway: its
-    settings screen shows a game's pane when X in All games asks for its options. Every
-    game, A to Z; a row's id is its place in that order (gameLibraryRow). */
-export function gameLibrary(state: NativeState): BladeDef {
+    settings screen shows a game's pane when X in All games asks for its
+    options, and B leaves the pane for the list, which Y sorts. Every game,
+    in All games' order; a row's id is the game's place A to Z, so it stays
+    the game's whatever the order (gameLibraryRow). */
+export function gameLibrary(state: NativeState, sort: Sort): BladeDef {
+  const ids = new Map(sorted(state.allGames, "alpha").map((game, index) => [game.path, `game-${index}`]));
   return {
     id: GAME_LIBRARY,
     label: t("allGames.title"),
     title: t("allGames.title"),
     tone: "green",
-    menu: sorted(state.allGames, "alpha").map((game, index) => gameRow(`game-${index}`, game, titleOf(game)))
+    menu: sorted(state.allGames, sort).map((game) => gameRow(ids.get(game.path)!, game, titleOf(game)))
   };
 }
 

@@ -3,6 +3,7 @@ import type { BladeDef } from "../ui/blade";
 import { send, type NativeState } from "../native";
 import type { GameListPref } from "../ui/preferences";
 import type { CardSkin } from "../ui/theme";
+import type { Sort } from "../ui/all-games";
 import { NEXT_LAUNCH } from "../ui/settings-controls";
 import { advanced } from "./advanced";
 import { audio } from "./audio";
@@ -42,7 +43,12 @@ function audioAndCpu(state: NativeState): BladeDef {
 /** The blades; under a theme of cards (Experience, Kinetic or Subway) Home
     takes their cards and the game library comes too, for the games' own
     settings screens. */
-export function buildBlades(state: NativeState, gameList: GameListPref, cards?: CardSkin): BladeDef[] {
+export function buildBlades(
+  state: NativeState,
+  gameList: GameListPref,
+  cards?: CardSkin,
+  librarySort: Sort = "recent"
+): BladeDef[] {
   const blades = [
     home(state, gameList, cards),
     graphics(state),
@@ -51,7 +57,7 @@ export function buildBlades(state: NativeState, gameList: GameListPref, cards?: 
     profiles(state),
     system(state, cards),
     advanced(state),
-    ...(cards ? [gameLibrary(state)] : [])
+    ...(cards ? [gameLibrary(state, librarySort)] : [])
   ];
 
   // A change that only applies at the next launch, made while a game runs:

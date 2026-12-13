@@ -226,7 +226,9 @@ or opens a settings screen: a blade's own menu on a slate panel, its cursor a
 lime bar, B back to the card. Sub-blades open as the same panel over the dimmed
 dashboard. All games is always a list under Experience, Kinetic and Subway: Y
 changes its order and X opens a game's options on a settings screen, B back to
-the library at that game; Game list has nothing to choose, the games being in All games. Night
+the list of games there, in the same order and sorted with Y too, B again back
+to the library at that game; Game list has nothing to choose, the games being
+in All games. Night
 darkens the sky, the floor and the panels.
 Kinetic lays the same channels out as the 2010 update of that dashboard drew
 them (`src/styles/kinetic.css`, the same deck and backdrop files): deep green

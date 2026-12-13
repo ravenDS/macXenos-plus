@@ -300,7 +300,7 @@ const tests = {
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
   },
 
-  async "Experience's library sorts with Y and opens a game's options with X"(page, base) {
+  async "Experience's library sorts with Y, there and in a game's options"(page, base) {
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
     await page.open(base, "#home");
     await page.eval("localStorage.setItem('macxenos-skin', 'experience')");
@@ -330,11 +330,23 @@ const tests = {
     expect((await page.eval("document.querySelector('.xp-screen .menu-row[data-focused=true] span')?.textContent")) === game,
       `the options are for ${await page.eval("document.querySelector('.xp-screen .menu-row[data-focused=true] span')?.textContent")}, not ${game}`);
     expect((await page.eval("document.documentElement.dataset.submenu")) === "on", "X did not open the game's options");
+    // B leaves the options for the list of games, in the library's order,
+    // which Y changes there too, the cursor staying on its game.
     await page.key("b");
+    const row = "document.querySelector('.xp-screen .menu-row[data-focused=true] span')?.textContent";
+    const keys = "[...document.querySelectorAll('.xp-legend-entry')].map((e) => e.textContent).join(' | ')";
+    expect((await page.eval(keys)).includes("Sort: Alphabetical"), `the list's legend reads ${await page.eval(keys)}`);
+    expect((await page.eval("document.querySelector('.xp-screen .menu-row span')?.textContent")) === "Alan Wake",
+      `the list starts at ${await page.eval("document.querySelector('.xp-screen .menu-row span')?.textContent")}`);
+    await page.key("y");
+    expect((await page.eval(keys)).includes("Sort: Least recently played"), `after Y the legend reads ${await page.eval(keys)}`);
+    expect((await page.eval(row)) === game, `Y moved the cursor to ${await page.eval(row)}`);
+    expect((await page.eval("document.documentElement.dataset.theme")) === style, "Y changed the style in the list");
     await page.key("b");
     await page.eval("new Promise((r) => setTimeout(r, 300))");
     expect(await page.eval("!!document.querySelector('.subblade-layer[data-entered]')"), "B did not bring the library back");
     expect((await page.eval(focusedSubRow)) === game, `the library came back at ${await page.eval(focusedSubRow)}, not ${game}`);
+    expect((await page.eval(subLegend)).includes("Least recently played"), `the library came back in another order: ${await page.eval(subLegend)}`);
     // There is no game list to choose under Experience.
     await page.open(base, "#system/game-list");
     const pane = await page.eval("document.querySelector('.xp-screen .menu-detail:not([hidden])')?.textContent");
@@ -513,7 +525,7 @@ const tests = {
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
   },
 
-  async "Subway's library opens a game's options and comes back to it"(page, base) {
+  async "Subway's library opens a game's options, sorts them with Y and comes back"(page, base) {
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
     await page.open(base, "#home");
     await page.eval("localStorage.setItem('macxenos-skin', 'subway')");
@@ -529,11 +541,23 @@ const tests = {
     const row = "document.querySelector('.subway-page .menu-row[data-focused=true] span')?.textContent";
     expect((await page.eval(row)) === game, `the options are for ${await page.eval(row)}, not ${game}`);
     expect((await page.eval("document.documentElement.dataset.submenu")) === "on", "X did not open the game's options");
+    // B leaves the options for the list of games, which Y sorts, the
+    // cursor staying on its game.
     await page.key("b");
+    const keys = "[...document.querySelectorAll('.xp-legend-entry')].map((e) => e.textContent).join(' | ')";
+    expect((await page.eval(keys)).includes("Sort: Most recently played"), `the list's legend reads ${await page.eval(keys)}`);
+    const style = await page.eval("document.documentElement.dataset.theme");
+    await page.key("y");
+    expect((await page.eval("document.querySelector('.subway-page .menu-row span')?.textContent")) === "Alan Wake",
+      `Y sorted the list from ${await page.eval("document.querySelector('.subway-page .menu-row span')?.textContent")}`);
+    expect((await page.eval(row)) === game, `Y moved the cursor to ${await page.eval(row)}`);
+    expect((await page.eval(keys)).includes("Sort: Alphabetical"), `after Y the legend reads ${await page.eval(keys)}`);
+    expect((await page.eval("document.documentElement.dataset.theme")) === style, "Y changed the style in the list");
     await page.key("b");
     await page.eval("new Promise((r) => setTimeout(r, 300))");
     expect(await page.eval("!!document.querySelector('.subblade-layer[data-entered]')"), "B did not bring the library back");
     expect((await page.eval(focusedSubRow)) === game, `the library came back at ${await page.eval(focusedSubRow)}, not ${game}`);
+    expect((await page.eval(subLegend)).includes("Alphabetical"), `the library came back in another order: ${await page.eval(subLegend)}`);
     await page.eval("localStorage.removeItem('macxenos-skin'); localStorage.removeItem('macxenos.allGames.sort')");
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: false });
   },

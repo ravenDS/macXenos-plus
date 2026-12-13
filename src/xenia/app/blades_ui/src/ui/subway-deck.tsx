@@ -16,7 +16,17 @@ import { ManageContent } from "./manage-content";
 import { GamePatches } from "./game-patches";
 import { getNative, send, SHOWN_EVENT, type NativeState, type RecentTitle } from "../native";
 import { GAME_LIBRARY, gameLibraryRow } from "../content/home";
-import { AllGames, GAME_OPTIONS_EVENT, openAllGames, sorted, titleOf } from "./all-games";
+import {
+  AllGames,
+  GAME_OPTIONS_EVENT,
+  getLibrarySort,
+  nextLibrarySort,
+  openAllGames,
+  sorted,
+  sortLegend,
+  titleOf,
+  useLibrarySort
+} from "./all-games";
 import { closeSubBlade } from "./sub-blade";
 import { t } from "../i18n";
 
@@ -30,10 +40,12 @@ import { t } from "../i18n";
      Home         its cards (home.tsx's cardsHome) as a grid of square green
                   tiles: three small ones to a column, All games large and
                   showing a wall of the games (or, as System > Game list
-                  chooses, its icon); the arrows move between
-                  them, past the last column to the next page. A does what
-                  A does on the row; on a row with nothing to do it opens
-                  Home's own menu at that row, its pane's actions ready.
+                  chooses, its icon); the arrows move between them, past
+                  the last column to the next page. A does what A does on
+                  the row; on a row with nothing to do it opens Home's own
+                  menu at that row, its pane's actions ready. X in All
+                  games opens a game's options; B in them goes back to the
+                  library's list, which Y sorts.
      the others   the blade's own menu (blade-menu.tsx) and its pane, on the
                   page itself; ← → go to the next page, B back to Home
      LB RB        the page before or after, from anywhere (gamepad.ts sends
@@ -315,13 +327,28 @@ export function SubwayDeck({ blades, state }: { blades: BladeDef[]; state: Nativ
     history.replaceState(null, "", `#${live.current.pages[0].id}`);
     if (open.blade === GAME_LIBRARY) {
       // A game's options go back to the library, at that game.
-      const game = sorted(live.current.state.allGames, "alpha")[left];
+      const game = sorted(live.current.state.allGames, getLibrarySort())[left];
       setFocus(Math.max(0, live.current.pages[0].menu.findIndex((item) => item.id === BIG)));
       openAllGames(game?.path ?? "");
     } else if (left >= 0) {
       // Back on the tiles, the cursor stands on the row it left.
       setFocus(left);
     }
+  }, []);
+
+  // Y in the library's list: the next order, the cursor staying on its
+  // game (its row id is the game's, whatever the order).
+  const librarySort = useLibrarySort();
+  const sortLibrary = useCallback(() => {
+    const open = live.current.screen;
+    const library = live.current.blades.find((blade) => blade.id === GAME_LIBRARY);
+    if (!open || !library || library.menu.length < 2) return;
+    const rows = Array.from(menuRef.current?.querySelectorAll<HTMLElement>(".menu-row") ?? []);
+    const row = library.menu[rows.findIndex((el) => el.dataset.focused === "true")]?.id ?? open.row;
+    // blade-menu.tsx puts its cursor on the row a hash names.
+    history.replaceState(null, "", `#${GAME_LIBRARY}/${row}`);
+    nextLibrarySort();
+    setScreen({ blade: GAME_LIBRARY, row });
   }, []);
 
   // X in All games: that game's options, on the library's menu.
@@ -510,7 +537,11 @@ export function SubwayDeck({ blades, state }: { blades: BladeDef[]; state: Nativ
       const { page: on, screen: open, index: at } = live.current;
 
       if ((key === "y" || key === "Y") && !event.repeat) {
-        toggleTheme();
+        // The library's list sorts with Y; everywhere else it is day and
+        // night.
+        const inSubmenu = document.documentElement.dataset.submenu === "on";
+        if (open?.blade === GAME_LIBRARY && !inSubmenu) sortLibrary();
+        else toggleTheme();
         return;
       }
       const step = pageStep(event);
@@ -568,7 +599,7 @@ export function SubwayDeck({ blades, state }: { blades: BladeDef[]; state: Nativ
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activate, closeScreen, moveTile, openScreen, showPage]);
+  }, [activate, closeScreen, moveTile, openScreen, showPage, sortLibrary]);
 
   // The grid slides along when the tile with the cursor would pass the
   // right edge.
@@ -592,12 +623,17 @@ export function SubwayDeck({ blades, state }: { blades: BladeDef[]; state: Nativ
         ]
       : [];
   const front = tiles[index];
+  // In the library's list, Y changes its order.
+  const yEntry =
+    screen?.blade === GAME_LIBRARY && !submenu
+      ? { button: "y" as const, label: sortLegend(librarySort), onClick: sortLibrary }
+      : dayNight;
   const legend: DeckLegendEntry[] = menuBlade
     ? [
         { button: "a", label: t("legend.select") },
         { button: "b", label: t("legend.back"), onClick: screen ? closeScreen : () => showPage(0) },
         ...options,
-        dayNight
+        yEntry
       ]
     : [
         { button: "a", label: t("legend.select"), onClick: () => activate(index) },
@@ -634,7 +670,9 @@ export function SubwayDeck({ blades, state }: { blades: BladeDef[]; state: Nativ
 
         {menuBlade ? (
           <section
-            key={`${menuBlade.id}:${visit}`}
+            // A new order starts the library's list again, at the game the
+            // cursor was on (sortLibrary).
+            key={`${menuBlade.id}:${visit}:${menuBlade.id === GAME_LIBRARY ? librarySort : ""}`}
             ref={menuRef}
             className="subway-page"
             data-tone="green"

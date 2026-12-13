@@ -10,6 +10,7 @@ import { DashboardBackdrop } from "./ui/dashboard-field";
 import { startGamepad } from "./ui/gamepad";
 import { usePreferences } from "./ui/preferences";
 import { SubwayDeck } from "./ui/subway-deck";
+import { useLibrarySort } from "./ui/all-games";
 import { cardSkin, channelSkin, useSkin } from "./ui/theme";
 import { SoundOffer } from "./ui/sound-offer";
 import { UpdateOffer } from "./ui/update-offer";
@@ -25,7 +26,13 @@ function App() {
   // (subway-deck.tsx).
   const skin = useSkin();
   const cards = cardSkin(skin) ? skin : undefined;
-  const blades = useMemo(() => buildBlades(state, gameList, cards), [state, language, gameList, cards]);
+  // Their library's list follows the library's order (Y changes it).
+  const librarySort = useLibrarySort();
+  const order = cards ? librarySort : undefined;
+  const blades = useMemo(
+    () => buildBlades(state, gameList, cards, order),
+    [state, language, gameList, cards, order]
+  );
   if (!state.connected) return <DashboardBackdrop />;
   return (
     <>

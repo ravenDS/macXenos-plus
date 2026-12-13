@@ -17,15 +17,24 @@ import { ManageContent } from "./manage-content";
 import { GamePatches } from "./game-patches";
 import { getNative, send, SHOWN_EVENT, type NativeState } from "../native";
 import { GAME_LIBRARY, gameLibraryRow } from "../content/home";
-import { AllGames, GAME_OPTIONS_EVENT, openAllGames, sorted } from "./all-games";
+import {
+  AllGames,
+  GAME_OPTIONS_EVENT,
+  getLibrarySort,
+  nextLibrarySort,
+  openAllGames,
+  sorted,
+  sortLegend,
+  useLibrarySort
+} from "./all-games";
 import { closeSubBlade } from "./sub-blade";
 import { t } from "../i18n";
 
 /* ==========================================================================
-   The Experience and Kinetic themes: the same blades, laid out as the console's
-   second dashboard laid out its own menus (2008), and as its 2010 update
-   redrew them (Kinetic: a flat row of square white cards, the one with the
-   cursor larger, xp-deck's `look`).
+   The Experience and Kinetic themes: the same blades, laid out as the
+   console's second dashboard laid out its own menus (2008), and as its 2010
+   update redrew them (Kinetic: a flat row of square white cards, the one
+   with the cursor larger, ChannelDeck's `look`).
 
      start screen   Three channels down the top left, Home (the one the
                     dashboard opens on), then Profiles and Settings above
@@ -40,17 +49,18 @@ import { t } from "../i18n";
                       Settings   a card for each of the other blades
                     A on a card does what A does on its row (plays a game,
                     follows a link) or opens the settings screen; X opens a
-                    game's options.
+                    game's options; B in them goes back to the library's
+                    list, which Y sorts.
      settings       A blade's own menu (blade-menu.tsx) on a panel, as the
                     console's settings screens were: the list on the left,
                     the current setting on the right. B, or Escape outside a
                     sub-menu, goes back to the card it came from.
 
-   Everything else is the blades' own: the sub-blades (restyled in experience.css
-   and kinetic.css),
-   the toast, the sounds, Y for day and night, the dashboard key and Guide
-   to hide it, and deep links (#profiles opens that channel, #system its
-   settings screen, #system/theme at that row).
+   Everything else is the blades' own: the sub-blades (restyled in
+   experience.css and kinetic.css), the toast, the sounds, Y for day and
+   night, the dashboard key and Guide to hide it, and deep links (#profiles
+   opens that channel, #system its settings screen, #system/theme at that
+   row).
    ========================================================================== */
 
 // --- Channels and cards ------------------------------------------------------------
@@ -700,7 +710,8 @@ export function ChannelDeck({ blades, state, look }: { blades: BladeDef[]; state
     // A game's options go back to the library, at that game.
     if (open.blade === LIBRARY) {
       const rows = Array.from(screenRef.current?.querySelectorAll<HTMLElement>(".menu-row") ?? []);
-      const game = sorted(live.current.state.allGames, "alpha")[rows.findIndex((el) => el.dataset.focused === "true")];
+      const left = rows.findIndex((el) => el.dataset.focused === "true");
+      const game = sorted(live.current.state.allGames, getLibrarySort())[left];
       setCard(owner, live.current.channels[at].cards.findIndex((card) => card.id === "all-games"));
       showChannel(at);
       playSound("back");
@@ -722,6 +733,21 @@ export function ChannelDeck({ blades, state, look }: { blades: BladeDef[]; state
     setScreen(null);
     history.replaceState(null, "", `#${owner}`);
   }, [setCard, showChannel]);
+
+  // Y in the library's list: the next order, the cursor staying on its
+  // game (its row id is the game's, whatever the order).
+  const librarySort = useLibrarySort();
+  const sortLibrary = useCallback(() => {
+    const open = live.current.screen;
+    const library = live.current.blades.find((blade) => blade.id === LIBRARY);
+    if (!open || !library || library.menu.length < 2) return;
+    const rows = Array.from(screenRef.current?.querySelectorAll<HTMLElement>(".menu-row") ?? []);
+    const row = library.menu[rows.findIndex((el) => el.dataset.focused === "true")]?.id ?? open.row;
+    // blade-menu.tsx puts its cursor on the row a hash names.
+    history.replaceState(null, "", `#${LIBRARY}/${row}`);
+    nextLibrarySort();
+    setScreen({ blade: LIBRARY, row, options: false });
+  }, []);
 
   // X in All games, under Experience: that game's options, on the library's
   // settings screen.
@@ -923,7 +949,11 @@ export function ChannelDeck({ blades, state, look }: { blades: BladeDef[]; state
       const isB = key === "b" || key === "B";
 
       if ((key === "y" || key === "Y") && !event.repeat) {
-        toggleTheme();
+        // The library's list sorts with Y; everywhere else it is day and
+        // night.
+        const inSubmenu = document.documentElement.dataset.submenu === "on";
+        if (live.current.screen?.blade === LIBRARY && !inSubmenu) sortLibrary();
+        else toggleTheme();
         return;
       }
 
@@ -966,7 +996,7 @@ export function ChannelDeck({ blades, state, look }: { blades: BladeDef[]; state
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [activate, closeScreen, moveCard, openScreen, turnChannels]);
+  }, [activate, closeScreen, moveCard, openScreen, sortLibrary, turnChannels]);
 
   // The legend tracks what the buttons do where the cursor stands.
   const front = cards[index];
@@ -975,6 +1005,11 @@ export function ChannelDeck({ blades, state, look }: { blades: BladeDef[]; state
     label: t(theme === "dark" ? "legend.day" : "legend.night"),
     onClick: toggleTheme
   };
+  // In the library's list, Y changes its order.
+  const yEntry =
+    screen?.blade === LIBRARY && !submenu
+      ? { button: "y" as const, label: sortLegend(librarySort), onClick: sortLibrary }
+      : dayNight;
   const legend: DeckLegendEntry[] = screen
     ? [
         { button: "a", label: t("legend.select") },
@@ -988,7 +1023,7 @@ export function ChannelDeck({ blades, state, look }: { blades: BladeDef[]; state
               }
             ]
           : []),
-        dayNight
+        yEntry
       ]
     : [
         { button: "a", label: t("legend.select"), onClick: () => activate(index) },
@@ -1063,7 +1098,9 @@ export function ChannelDeck({ blades, state, look }: { blades: BladeDef[]; state
             <div className="xp-panel">
               <div className="blade-scroll xp-panel-scroll @container flex min-h-0 flex-col overflow-y-auto">
                 <BladeMenu
-                  key={screenBlade.id}
+                  // A new order starts the library's list again, at the
+                  // game the cursor was on (sortLibrary).
+                  key={screenBlade.id === LIBRARY ? `${LIBRARY}:${librarySort}` : screenBlade.id}
                   bladeId={screenBlade.id}
                   items={screenBlade.menu}
                   feature={screenBlade.feature}

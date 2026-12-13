@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { send, useNative, type RecentTitle } from "../native";
 import { whenPlayed } from "../content/home";
 import type { BladeTone } from "./blade";
@@ -18,7 +18,8 @@ import { t, type MessageKey } from "../i18n";
  * Under Experience, Kinetic and Subway it is always the list: Y changes
  * the order, and X asks for the game's options (GAME_OPTIONS_EVENT), which
  * channel-deck.tsx and subway-deck.tsx show on a settings screen before
- * bringing the library back at that game.
+ * bringing the library back at that game. That screen lists the games in
+ * the same order (useLibrarySort), and Y changes it there too.
  */
 
 /** The game the library opens on next, by path, if not its first. */
@@ -35,7 +36,7 @@ export const GAME_OPTIONS_EVENT = "game-options";
 
 /** X steps through these in this order: the two orders, then each backwards. */
 const SORTS = ["recent", "alpha", "leastRecent", "alphaReverse"] as const;
-type Sort = (typeof SORTS)[number];
+export type Sort = (typeof SORTS)[number];
 const SORT_KEY = "macxenos.allGames.sort";
 const SORT_LABEL: Record<Sort, MessageKey> = {
   recent: "allGames.sort.recent",
@@ -64,6 +65,40 @@ function remember(key: string, value: string) {
     // Remembering the order and the view is a convenience.
   }
 }
+
+/** The library's order, one for the sub-blade and the card themes' list,
+    kept as it is chosen. */
+let librarySort: Sort | null = null;
+const sortListeners = new Set<() => void>();
+
+export function getLibrarySort(): Sort {
+  librarySort ??= saved(SORT_KEY, SORTS, "recent");
+  return librarySort;
+}
+
+/** The next order (Y), remembered and announced. */
+export function nextLibrarySort(): Sort {
+  const next = SORTS[(SORTS.indexOf(getLibrarySort()) + 1) % SORTS.length];
+  librarySort = next;
+  remember(SORT_KEY, next);
+  playSound("toggle");
+  showToast(t("allGames.title"), t(SORT_LABEL[next]), { sound: false });
+  for (const listener of sortListeners) listener();
+  return next;
+}
+
+export function useLibrarySort(): Sort {
+  return useSyncExternalStore(
+    (listener) => {
+      sortListeners.add(listener);
+      return () => sortListeners.delete(listener);
+    },
+    getLibrarySort
+  );
+}
+
+/** "Sort: Most recently played", for a legend. */
+export const sortLegend = (sort: Sort) => t("allGames.sort", { order: t(SORT_LABEL[sort]) });
 
 /** A game's name, and its disc when it is one of several. */
 export const titleOf = (game: RecentTitle) => {
@@ -96,7 +131,7 @@ export function AllGames({ tone }: { tone: BladeTone }) {
   const cards = cardSkin(useSkin());
   // The tab says whose library this is, not only who is signed in.
   const player = profiles.find((profile) => profile.slot === 0);
-  const [sort, setSort] = useState<Sort>(() => saved(SORT_KEY, SORTS, "recent"));
+  const sort = useLibrarySort();
   const [chosenView, setView] = useState<View>(() => saved(VIEW_KEY, ["list", "cards"] as const, "list"));
   const view: View = cards ? "list" : chosenView;
   const games = sorted(allGames, sort);
@@ -124,11 +159,7 @@ export function AllGames({ tone }: { tone: BladeTone }) {
   };
   const changeSort = () => {
     if (games.length < 2) return;
-    const next = SORTS[(SORTS.indexOf(sort) + 1) % SORTS.length];
-    setSort(next);
-    remember(SORT_KEY, next);
-    playSound("toggle");
-    showToast(t("allGames.title"), t(SORT_LABEL[next]), { sound: false });
+    nextLibrarySort();
   };
   const changeView = () => {
     const next: View = view === "list" ? "cards" : "list";
