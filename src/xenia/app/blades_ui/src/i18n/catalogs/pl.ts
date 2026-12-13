@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "Pulpit",
   "dashboard.tab": "pulpit",
   "dashboard.theme.heading": "Motyw i styl",
-  "dashboard.skin.detail": "macXenos to własny wygląd pulpitu. Motyw klasyczny rysuje karty tak jak pierwszy pulpit konsoli. Experience układa je w kanały kafelków, tak jak drugi pulpit konsoli. Kinetic rysuje te kanały tak jak aktualizacja z 2010 roku. Subway pokazuje je jako strony pod rzędem ich nazw, tak jak pulpit z 2011 roku.",
+  "dashboard.skin.detail": "Wybierz motyw pulpitu, aby uzyskać najlepsze wrażenia.",
   "channel.tileCount": "{index} z {count}",
   "channel.home": "Start",
   "channel.settings": "Ustawienia",

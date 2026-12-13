@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "Panel",
   "dashboard.tab": "panel",
   "dashboard.theme.heading": "Tema y estilo",
-  "dashboard.skin.detail": "macXenos es el aspecto propio del panel. Clásico dibuja las pestañas como lo hacía el primer panel de la consola. Experience las dispone como canales de mosaicos, como lo hacía su segundo panel. Kinetic dibuja esos canales como lo hacía su actualización de 2010. Subway las muestra como páginas bajo una fila con sus nombres, como lo hacía su panel de 2011.",
+  "dashboard.skin.detail": "Elige el tema de tu panel para disfrutar de la mejor experiencia.",
   "channel.tileCount": "{index} de {count}",
   "channel.home": "Inicio",
   "channel.settings": "Configuración",

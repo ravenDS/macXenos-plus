@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "Painel",
   "dashboard.tab": "painel",
   "dashboard.theme.heading": "Tema e estilo",
-  "dashboard.skin.detail": "macXenos é a aparência própria do painel. Clássico desenha as abas como o primeiro painel do console. Experience as organiza em canais de blocos, como o segundo painel do console. Kinetic desenha esses canais como a atualização de 2010. Subway as mostra como páginas sob uma fileira com seus nomes, como o painel de 2011.",
+  "dashboard.skin.detail": "Escolha o tema do seu painel para ter a melhor experiência.",
   "channel.tileCount": "{index} de {count}",
   "channel.home": "Início",
   "channel.settings": "Configurações",

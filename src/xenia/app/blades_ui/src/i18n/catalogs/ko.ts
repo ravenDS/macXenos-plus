@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "대시보드",
   "dashboard.tab": "대시보드",
   "dashboard.theme.heading": "테마 및 스타일",
-  "dashboard.skin.detail": "macXenos는 대시보드 고유의 모양입니다. 클래식은 콘솔 첫 대시보드처럼 블레이드를 그립니다. Experience는 콘솔의 두 번째 대시보드처럼 타일 채널로 배치합니다. Kinetic은 그 채널을 2010년 업데이트처럼 그립니다. Subway는 2011년 대시보드처럼 이름 줄 아래에 페이지로 보여 줍니다.",
+  "dashboard.skin.detail": "최상의 경험을 위해 대시보드 테마를 선택하십시오.",
   "channel.tileCount": "{index}/{count}",
   "channel.home": "홈",
   "channel.settings": "설정",

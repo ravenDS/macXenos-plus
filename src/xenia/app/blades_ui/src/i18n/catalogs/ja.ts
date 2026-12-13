@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "ダッシュボード",
   "dashboard.tab": "ダッシュボード",
   "dashboard.theme.heading": "テーマとスタイル",
-  "dashboard.skin.detail": "macXenos はダッシュボード本来の外観です。クラシックでは、本体の最初のダッシュボードと同じようにブレードを描きます。Experience では、本体の 2 番目のダッシュボードと同じように、タイルのチャンネルとして並べます。Kinetic では、そのチャンネルを 2010 年のアップデートと同じように描きます。Subway では、2011 年のダッシュボードと同じように、名前の列の下にページとして並べます。",
+  "dashboard.skin.detail": "ダッシュボードのテーマを選んで、最高の体験をお楽しみください。",
   "channel.tileCount": "{index}/{count}",
   "channel.home": "ホーム",
   "channel.settings": "設定",

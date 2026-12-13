@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "仪表板",
   "dashboard.tab": "仪表板",
   "dashboard.theme.heading": "主题和样式",
-  "dashboard.skin.detail": "macXenos 是仪表板自己的外观。经典主题会按照主机初代仪表板的样子绘制页面。Experience 则会像主机的第二代仪表板那样，把它们排成一个个由磁贴组成的频道。Kinetic 则按照 2010 年更新后的样子绘制这些频道。Subway 则像 2011 年的仪表板那样，在一行名称下把它们显示为页面。",
+  "dashboard.skin.detail": "选择仪表板主题，获得最佳体验。",
   "channel.tileCount": "第 {index} 个，共 {count} 个",
   "channel.home": "主页",
   "channel.settings": "设置",

@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "Dashboard",
   "dashboard.tab": "dashboard",
   "dashboard.theme.heading": "Tema e stile",
-  "dashboard.skin.detail": "macXenos è l’aspetto proprio della dashboard. Classico disegna le schede come la prima dashboard della console. Experience le dispone in canali di riquadri, come la sua seconda dashboard. Kinetic disegna quei canali come il suo aggiornamento del 2010. Subway le mostra come pagine sotto una fila dei loro nomi, come la dashboard del 2011.",
+  "dashboard.skin.detail": "Scegli il tema della dashboard per un’esperienza ottimale.",
   "channel.tileCount": "{index} di {count}",
   "channel.home": "Home",
   "channel.settings": "Impostazioni",

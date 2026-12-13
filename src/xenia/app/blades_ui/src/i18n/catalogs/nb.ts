@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "Instrumentbord",
   "dashboard.tab": "instrumentbord",
   "dashboard.theme.heading": "Tema og stil",
-  "dashboard.skin.detail": "macXenos er instrumentbordets eget utseende. Klassisk tegner bladene slik konsollens første instrumentbord gjorde. Experience legger dem ut som kanaler av fliser, slik konsollens andre instrumentbord gjorde. Kinetic tegner de samme kanalene slik oppdateringen fra 2010 gjorde. Subway viser dem som sider under en rad med navnene deres, slik instrumentbordet fra 2011 gjorde.",
+  "dashboard.skin.detail": "Velg tema for instrumentbordet for den beste opplevelsen.",
   "channel.tileCount": "{index} av {count}",
   "channel.home": "Hjem",
   "channel.settings": "Innstillinger",

@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "Tableau de bord",
   "dashboard.tab": "tableau de bord",
   "dashboard.theme.heading": "Thème et style",
-  "dashboard.skin.detail": "macXenos est l’apparence propre à ce tableau de bord. Classique dessine les volets comme le premier tableau de bord de la console. Experience les dispose en chaînes de vignettes, comme son deuxième tableau de bord. Kinetic dessine ces chaînes comme sa mise à jour de 2010. Subway les présente en pages sous une rangée de leurs noms, comme son tableau de bord de 2011.",
+  "dashboard.skin.detail": "Choisissez le thème de votre tableau de bord pour une expérience optimale.",
   "channel.tileCount": "{index} sur {count}",
   "channel.home": "Accueil",
   "channel.settings": "Paramètres",

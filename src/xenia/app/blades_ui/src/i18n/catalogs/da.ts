@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "Dashboard",
   "dashboard.tab": "dashboard",
   "dashboard.theme.heading": "Tema og stil",
-  "dashboard.skin.detail": "macXenos er dashboardets eget udseende. Klassisk tegner bladene, som konsollens første dashboard gjorde. Experience lægger dem ud som kanaler af felter, som dets andet dashboard gjorde. Kinetic tegner de samme kanaler, som dashboardets opdatering fra 2010 gjorde. Subway viser dem som sider under en række med deres navne, som dets dashboard fra 2011 gjorde.",
+  "dashboard.skin.detail": "Vælg dit dashboardtema for den bedste oplevelse.",
   "channel.tileCount": "{index} af {count}",
   "channel.home": "Hjem",
   "channel.settings": "Indstillinger",

@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "Dashboard",
   "dashboard.tab": "dashboard",
   "dashboard.theme.heading": "Design und Erscheinungsbild",
-  "dashboard.skin.detail": "macXenos ist das eigene Aussehen des Dashboards. Klassisch zeichnet die Blades wie das erste Dashboard der Konsole. Experience ordnet sie als Kanäle aus Kacheln an, wie das zweite Dashboard der Konsole. Kinetic zeichnet dieselben Kanäle wie dessen Update von 2010. Subway zeigt sie als Seiten unter einer Reihe ihrer Namen, wie das Dashboard von 2011.",
+  "dashboard.skin.detail": "Wählen Sie das Design Ihres Dashboards für das beste Erlebnis.",
   "channel.tileCount": "{index} von {count}",
   "channel.home": "Start",
   "channel.settings": "Einstellungen",

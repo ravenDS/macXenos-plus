@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "Koontinäyttö",
   "dashboard.tab": "koontinäyttö",
   "dashboard.theme.heading": "Teema ja tyyli",
-  "dashboard.skin.detail": "macXenos on koontinäytön oma ulkoasu. Klassinen piirtää välilehdet kuten konsolin ensimmäinen koontinäyttö. Experience asettelee ne ruutujen kanaviksi kuten konsolin toinen koontinäyttö. Kinetic piirtää samat kanavat kuten sen vuoden 2010 päivitys. Subway näyttää ne sivuina niiden nimien rivin alla kuten vuoden 2011 koontinäyttö.",
+  "dashboard.skin.detail": "Valitse koontinäytön teema parhaan kokemuksen saamiseksi.",
   "channel.tileCount": "{index}/{count}",
   "channel.home": "Koti",
   "channel.settings": "Asetukset",

@@ -241,7 +241,7 @@ export const en = {
   "dashboard.section": "Dashboard",
   "dashboard.tab": "dashboard",
   "dashboard.theme.heading": "Theme and style",
-  "dashboard.skin.detail": "macXenos is the dashboard’s own look. Classic draws the blades as the console’s first dashboard did. Experience lays them out as channels of tiles, as its second dashboard did. Kinetic draws those channels as that dashboard’s 2010 update did. Subway sets them out as pages under a row of their names, as its 2011 dashboard did.",
+  "dashboard.skin.detail": "Choose your dashboard theme for the best experience.",
   "channel.tileCount": "{index} of {count}",
   "channel.home": "Home",
   "channel.settings": "Settings",

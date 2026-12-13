@@ -240,7 +240,7 @@ export default {
   "dashboard.section": "Instrumentpanel",
   "dashboard.tab": "instrumentpanel",
   "dashboard.theme.heading": "Tema och stil",
-  "dashboard.skin.detail": "macXenos är instrumentpanelens eget utseende. Klassisk ritar bladen som konsolens första instrumentpanel gjorde. Experience lägger ut dem som kanaler av rutor, som konsolens andra instrumentpanel gjorde. Kinetic ritar samma kanaler som uppdateringen från 2010 gjorde. Subway visar dem som sidor under en rad med deras namn, som instrumentpanelen från 2011 gjorde.",
+  "dashboard.skin.detail": "Välj tema för instrumentpanelen för bästa upplevelse.",
   "channel.tileCount": "{index} av {count}",
   "channel.home": "Hem",
   "channel.settings": "Inställningar",
