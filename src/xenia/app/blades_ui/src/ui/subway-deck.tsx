@@ -4,7 +4,7 @@ import { BladeMenu, TrayPill, type MenuItem } from "./blade-menu";
 import { DeckLegend, HideMenu, Player, type DeckLegendEntry } from "./channel-deck";
 import { Glyph, GlyphDefs } from "./glyph";
 import { isDashboardKey } from "./keys";
-import { getPreferences } from "./preferences";
+import { getPreferences, usePreferences } from "./preferences";
 import { loadSounds, playSound, switchSound } from "./sound";
 import { toggleTheme, useTheme } from "./theme";
 import { Toast } from "./toast";
@@ -29,7 +29,8 @@ import { t } from "../i18n";
                   past the edge
      Home         its cards (home.tsx's cardsHome) as a grid of square green
                   tiles: three small ones to a column, All games large and
-                  showing a wall of the games; the arrows move between
+                  showing a wall of the games (or, as System > Game list
+                  chooses, its icon); the arrows move between
                   them, past the last column to the next page. A does what
                   A does on the row; on a row with nothing to do it opens
                   Home's own menu at that row, its pane's actions ready.
@@ -251,6 +252,8 @@ function pageStep(event: KeyboardEvent): number {
 
 export function SubwayDeck({ blades, state }: { blades: BladeDef[]; state: NativeState }) {
   const theme = useTheme();
+  // All games shows the games, or its icon (System > Game list).
+  const mosaic = usePreferences().allGamesTile === "mosaic";
   // Every blade but the library, whose screen X in All games opens.
   const pages = useMemo(() => blades.filter((blade) => blade.id !== GAME_LIBRARY), [blades]);
   const [page, setPage] = useState(0);
@@ -665,7 +668,7 @@ export function SubwayDeck({ blades, state }: { blades: BladeDef[]; state: Nativ
                     item={item}
                     slot={slots[to]}
                     focused={to === index}
-                    wall={item.id === BIG ? state.allGames : undefined}
+                    wall={item.id === BIG && mosaic ? state.allGames : undefined}
                     register={(el) => {
                       tileEls.current[to] = el;
                     }}

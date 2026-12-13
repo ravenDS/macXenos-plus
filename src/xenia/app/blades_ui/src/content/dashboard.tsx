@@ -190,14 +190,30 @@ export function dashboard(state: NativeState, cards?: CardSkin): BladeDef {
       {
         // Every game on Home (home.tsx), or on the game library's own blade.
         // Experience, Kinetic and Subway keep them in All games: there is
-        // nothing to choose.
+        // nothing to choose there, though Subway's All games tile can show
+        // the games or its icon.
         id: "game-list",
         label: t("pref.gameList"),
         glyph: "blocks",
-        value: cardsTheme ? <>{t("home.allGames")}</> : <PreferenceValue pref="gameList" />,
+        value:
+          cards === "subway" ? (
+            <PreferenceValue pref="allGamesTile" />
+          ) : cardsTheme ? (
+            <>{t("home.allGames")}</>
+          ) : (
+            <PreferenceValue pref="gameList" />
+          ),
         heading: t("pref.gameList"),
         detail: cardsTheme ? (
-          <p>{t("dashboard.gameList.cards", { theme: choiceText(cardsTheme.label) })}</p>
+          <>
+            <p>{t("dashboard.gameList.cards", { theme: choiceText(cardsTheme.label) })}</p>
+            {cards === "subway" ? (
+              <>
+                <p>{t("dashboard.gameList.tile")}</p>
+                <PreferenceOptions pref="allGamesTile" />
+              </>
+            ) : null}
+          </>
         ) : (
           <>
             <p>{t("dashboard.gameList.detail")}</p>

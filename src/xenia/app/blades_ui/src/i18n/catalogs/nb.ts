@@ -72,6 +72,8 @@ export default {
   "pref.gameList": "Spilliste",
   "pref.gameList.home": "Liste på Hjem",
   "pref.gameList.blade": "Biblioteksblad",
+  "pref.allGamesTile.mosaic": "Spillmosaikk",
+  "pref.allGamesTile.icon": "Spillikon",
   "pref.language": "Språk for instrumentbordet",
   "pref.language.system": "Samme som Macen",
 
@@ -264,6 +266,7 @@ export default {
   "dashboard.pause.detail": "Fryser spillet mens instrumentbordet er åpent, så ingenting skjer i det før du går tilbake. Spillene får også konsollens eget varsel, som de fleste bruker til å sette seg selv på pause.",
   "dashboard.gameList.detail": "Liste på Hjem viser alle spill nederst på Hjem, med spillet du spilte sist lenger opp. Biblioteksblad samler dem på et eget blad, som åpnes fra Alle spill, slik som på Xbox 360, og viser de åtte siste spillene dine på Hjem.",
   "dashboard.gameList.cards": "{theme} samler alle spill i Alle spill, et kort på Hjem. Velg macXenos eller Klassisk under Tema for å vise dem på Hjem i stedet.",
+  "dashboard.gameList.tile": "På Hjem viser Alle spill en mosaikk av spillene dine eller bare ikonet sitt.",
   "dashboard.notifications": "Varslinger",
   "dashboard.notifications.detail": "Hvor «Innstillingen er lagret» vises. Xbox 360 viste den nederst i midten.",
   "dashboard.language.detail": "Språket i disse bladene. Spillene bruker konsollens språk, under Språk og region.",

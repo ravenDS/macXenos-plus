@@ -34,6 +34,8 @@ import { AVAILABLE, LOCALES, PSEUDO, setLanguageChoice, t, type LanguageChoice, 
  *           end of Home, with the one played last above; "blade" keeps
  *           them on the game library's own blade, opened from Home's All
  *           games row, with eight recent games on Home (home.tsx)
+ *   allGamesTile  what Subway's All games tile shows on Home: "mosaic", a
+ *           tilted wall of the games; "icon", its glyph (subway-deck.tsx)
  */
 
 export type ColorVisionPref = "off" | "red-green" | "blue-yellow";
@@ -45,6 +47,7 @@ export type SoundPref = "off" | "on";
 export type VolumePref = "normal" | "soft" | "softer" | "quiet";
 export type OverridePref = "off" | "on";
 export type GameListPref = "home" | "blade";
+export type AllGamesTilePref = "mosaic" | "icon";
 export type NotificationPref =
   | "top-left"
   | "top"
@@ -65,6 +68,7 @@ export type Preferences = {
   motionOverride: OverridePref;
   notifications: NotificationPref;
   gameList: GameListPref;
+  allGamesTile: AllGamesTilePref;
 };
 
 export const PREFERENCE_KEYS: Record<keyof Preferences, string> = {
@@ -78,7 +82,8 @@ export const PREFERENCE_KEYS: Record<keyof Preferences, string> = {
   volume: "macxenos-volume",
   motionOverride: "macxenos-motion-override",
   notifications: "macxenos-notifications",
-  gameList: "macxenos-game-list"
+  gameList: "macxenos-game-list",
+  allGamesTile: "macxenos-all-games-tile"
 };
 
 const DEFAULTS: Preferences = {
@@ -92,7 +97,8 @@ const DEFAULTS: Preferences = {
   volume: "soft",
   motionOverride: "off",
   notifications: "bottom",
-  gameList: "home"
+  gameList: "home",
+  allGamesTile: "mosaic"
 };
 
 const ALLOWED: { [K in keyof Preferences]: readonly Preferences[K][] } = {
@@ -106,7 +112,8 @@ const ALLOWED: { [K in keyof Preferences]: readonly Preferences[K][] } = {
   volume: ["normal", "soft", "softer", "quiet"],
   motionOverride: ["off", "on"],
   notifications: ["top-left", "top", "top-right", "bottom-left", "bottom", "bottom-right"],
-  gameList: ["home", "blade"]
+  gameList: ["home", "blade"],
+  allGamesTile: ["mosaic", "icon"]
 };
 
 /** The settings offered as a row of options (the override is a checkbox). */
@@ -184,6 +191,10 @@ export const PREFERENCE_CHOICES: { [K in ChoicePref]: Choice<K>[] } = {
   gameList: [
     { value: "home", label: "pref.gameList.home" },
     { value: "blade", label: "pref.gameList.blade" }
+  ],
+  allGamesTile: [
+    { value: "mosaic", label: "pref.allGamesTile.mosaic" },
+    { value: "icon", label: "pref.allGamesTile.icon" }
   ]
 };
 
@@ -198,7 +209,9 @@ export const PREFERENCE_NAMES: Record<keyof Preferences, MessageKey> = {
   volume: "pref.volume",
   motionOverride: "pref.motionOverride",
   notifications: "pref.notifications",
-  gameList: "pref.gameList"
+  gameList: "pref.gameList",
+  // Under Game list, where Subway offers it.
+  allGamesTile: "pref.gameList"
 };
 
 /** "Style: Night", for the Preference saved toast. */

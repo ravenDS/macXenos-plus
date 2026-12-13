@@ -489,6 +489,18 @@ const tests = {
     await page.open(base, "#system/game-list");
     const pane = await page.eval("document.querySelector('.subway-page .menu-detail:not([hidden])')?.textContent");
     expect(pane.includes("Subway keeps every game"), `Game list under Subway reads ${pane}`);
+    // There, All games' tile shows the games or its icon.
+    const choices = "[...document.querySelectorAll('.subway-page .menu-detail:not([hidden]) [role=radio]')].map((e) => e.textContent + (e.getAttribute('aria-checked') === 'true' ? '*' : '')).join(' | ')";
+    expect((await page.eval(choices)) === "Game mosaic* | Game icon", `Game list offers ${await page.eval(choices)}`);
+    await page.eval("[...document.querySelectorAll('.subway-page .menu-detail:not([hidden]) [role=radio]')].find((e) => e.textContent === 'Game icon').click()");
+    await page.open(base, "#home");
+    expect(
+      !(await page.eval("!!document.querySelector('.subway-tile[data-size=big] .subway-wall')")) &&
+        (await page.eval("!!document.querySelector('.subway-tile[data-size=big] .glyph')")),
+      "Game icon left the mosaic on All games"
+    );
+    await page.eval("localStorage.removeItem('macxenos-all-games-tile')");
+    await page.open(base, "#system/game-list");
     // Escape on a page hides the dashboard; Y is day and night, and Subway
     // stays.
     await page.eval("window.webkit = { messageHandlers: { xenia: { postMessage: (m) => (window.sent ??= []).push(m) } } }");

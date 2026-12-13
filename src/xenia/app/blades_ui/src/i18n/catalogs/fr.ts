@@ -72,6 +72,8 @@ export default {
   "pref.gameList": "Liste des jeux",
   "pref.gameList.home": "Liste sur l’accueil",
   "pref.gameList.blade": "Volet ludothèque",
+  "pref.allGamesTile.mosaic": "Mosaïque de jeux",
+  "pref.allGamesTile.icon": "Icône de jeu",
   "pref.language": "Langue du tableau de bord",
   "pref.language.system": "Comme sur mon Mac",
 
@@ -264,6 +266,7 @@ export default {
   "dashboard.pause.detail": "Fige le jeu pendant que ce tableau de bord est ouvert : rien ne s’y passe jusqu’à votre retour. Les jeux reçoivent aussi la notification propre à la console, que la plupart utilisent pour se mettre eux-mêmes en pause.",
   "dashboard.gameList.detail": "Liste sur l’accueil affiche tous les jeux en bas de l’accueil, avec le dernier jeu joué plus haut. Volet ludothèque les range dans un volet à part, ouvert depuis Tous les jeux, comme sur la Xbox 360, et affiche vos huit jeux les plus récents sur l’accueil.",
   "dashboard.gameList.cards": "{theme} range tous les jeux dans Tous les jeux, une vignette de l’Accueil. Pour les lister dans l’Accueil, choisissez macXenos ou Classique dans Thème.",
+  "dashboard.gameList.tile": "Dans l’Accueil, Tous les jeux affiche une mosaïque de vos jeux, ou simplement son icône.",
   "dashboard.notifications": "Notifications",
   "dashboard.notifications.detail": "L’endroit où apparaît « Préférence enregistrée ». La Xbox 360 l’affichait en bas au centre.",
   "dashboard.language.detail": "La langue de ces volets. Les jeux utilisent la langue de la console, sous Langue et région.",

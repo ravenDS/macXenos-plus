@@ -72,6 +72,8 @@ export default {
   "pref.gameList": "Lista gier",
   "pref.gameList.home": "Lista na karcie start",
   "pref.gameList.blade": "Karta biblioteki",
+  "pref.allGamesTile.mosaic": "Mozaika gier",
+  "pref.allGamesTile.icon": "Ikona gry",
   "pref.language": "Język pulpitu",
   "pref.language.system": "Jak na tym Macu",
 
@@ -264,6 +266,7 @@ export default {
   "dashboard.pause.detail": "Zamraża grę, gdy ten pulpit jest otwarty, więc nic się w niej nie dzieje, dopóki nie wrócisz. Gry dostają też powiadomienie konsoli, którego większość używa, aby same się wstrzymać.",
   "dashboard.gameList.detail": "Lista na karcie start pokazuje wszystkie gry na końcu karty start, a ostatnio graną grę wyżej. Karta biblioteki umieszcza je na osobnej karcie, otwieranej z pozycji Wszystkie gry, jak na Xbox 360, a na karcie start pokazuje osiem ostatnich gier.",
   "dashboard.gameList.cards": "{theme} trzyma wszystkie gry w kafelku Wszystkie gry na ekranie Start. Aby wyświetlić je na liście na ekranie Start, wybierz motyw macXenos lub Klasyczny.",
+  "dashboard.gameList.tile": "Na ekranie Start kafelek Wszystkie gry pokazuje mozaikę twoich gier albo tylko swoją ikonę.",
   "dashboard.notifications": "Powiadomienia",
   "dashboard.notifications.detail": "Gdzie pojawia się „Zapisano ustawienie”. Xbox 360 pokazywał to na dole pośrodku.",
   "dashboard.language.detail": "Język tych kart. Gry używają języka konsoli, ustawianego w sekcji „Język i region”.",

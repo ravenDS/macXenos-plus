@@ -72,6 +72,8 @@ export default {
   "pref.gameList": "Gamelijst",
   "pref.gameList.home": "Lijst op Start",
   "pref.gameList.blade": "Bibliotheekblade",
+  "pref.allGamesTile.mosaic": "Gamemozaïek",
+  "pref.allGamesTile.icon": "Game-icoon",
   "pref.language": "Dashboardtaal",
   "pref.language.system": "Zelfde als mijn Mac",
 
@@ -264,6 +266,7 @@ export default {
   "dashboard.pause.detail": "Bevriest de game zolang dit dashboard open is, zodat er niets in gebeurt tot je teruggaat. Games krijgen ook de eigen melding van de console, die de meeste gebruiken om zichzelf te pauzeren.",
   "dashboard.gameList.detail": "Lijst op Start toont alle games onderaan Start, met de game die je het laatst speelde hogerop. Bibliotheekblade zet ze op een eigen blade, te openen via Alle games, zoals op de Xbox 360, en toont je acht recentste games op Start.",
   "dashboard.gameList.cards": "{theme} zet alle games in Alle games, een tegel op Start. Kies macXenos of Klassiek bij Thema om ze in plaats daarvan op Start te tonen.",
+  "dashboard.gameList.tile": "Op Start toont Alle games een mozaïek van je games, of alleen het icoon.",
   "dashboard.notifications": "Meldingen",
   "dashboard.notifications.detail": "Waar “Instelling bewaard” verschijnt. De Xbox 360 toonde het onderaan in het midden.",
   "dashboard.language.detail": "De taal van deze blades. Games gebruiken de taal van de console, onder Taal en regio.",

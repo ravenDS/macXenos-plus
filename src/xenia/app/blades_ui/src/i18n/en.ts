@@ -73,6 +73,8 @@ export const en = {
   "pref.gameList": "Game list",
   "pref.gameList.home": "List on Home",
   "pref.gameList.blade": "Library blade",
+  "pref.allGamesTile.mosaic": "Game mosaic",
+  "pref.allGamesTile.icon": "Game icon",
   "pref.language": "Dashboard language",
   "pref.language.system": "Same as my Mac",
 
@@ -265,6 +267,7 @@ export const en = {
   "dashboard.pause.detail": "Freezes the game while this dashboard is open, so nothing happens in it until you go back. Games also get the console’s own notice, which most use to pause themselves.",
   "dashboard.gameList.detail": "List on Home shows every game at the end of Home, with the last one you played above. Library blade puts them on a blade of their own, opened from All games, as on the Xbox 360, and shows your eight most recent on Home.",
   "dashboard.gameList.cards": "{theme} keeps every game in All games, a card on Home. To list them on Home instead, choose macXenos or Classic in Theme.",
+  "dashboard.gameList.tile": "On Home, All games shows a mosaic of your games, or just its icon.",
   "dashboard.notifications": "Notifications",
   "dashboard.notifications.detail": "Where “Preference saved” appears. The Xbox 360 showed it at the bottom center.",
   "dashboard.language.detail": "The language of these blades. Games use the console’s language, under Language and region.",

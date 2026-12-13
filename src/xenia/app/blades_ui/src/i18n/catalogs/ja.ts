@@ -72,6 +72,8 @@ export default {
   "pref.gameList": "ゲームリスト",
   "pref.gameList.home": "ホームに一覧",
   "pref.gameList.blade": "ライブラリブレード",
+  "pref.allGamesTile.mosaic": "ゲームのモザイク",
+  "pref.allGamesTile.icon": "ゲームのアイコン",
   "pref.language": "ダッシュボードの言語",
   "pref.language.system": "Macと同じ",
 
@@ -264,6 +266,7 @@ export default {
   "dashboard.pause.detail": "このダッシュボードを開いている間はゲームを停止し、戻るまでゲーム内で何も起こらないようにします。ゲームには本体からの通知も送られ、ほとんどのゲームはそれを受けて自ら一時停止します。",
   "dashboard.gameList.detail": "「ホームに一覧」では、すべてのゲームをホームの最後に表示し、最後にプレイしたゲームをそれより上に表示します。「ライブラリブレード」では、Xbox 360と同じように、ゲームを「すべてのゲーム」から開く専用のブレードにまとめ、ホームには最近の8本を表示します。",
   "dashboard.gameList.cards": "{theme} ではすべてのゲームをホームのカード「すべてのゲーム」にまとめます。ホームに一覧で表示するには、テーマで macXenos かクラシックを選んでください。",
+  "dashboard.gameList.tile": "ホームの「すべてのゲーム」には、ゲームのモザイクか、アイコンだけを表示します。",
   "dashboard.notifications": "通知",
   "dashboard.notifications.detail": "「設定を保存しました」が表示される位置です。Xbox 360では下部中央に表示されていました。",
   "dashboard.language.detail": "これらのブレードの言語です。ゲームは「言語と地域」で設定した本体の言語を使います。",
