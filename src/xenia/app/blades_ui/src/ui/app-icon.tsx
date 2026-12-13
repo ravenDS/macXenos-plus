@@ -11,7 +11,7 @@ export function AppIcon() {
   const theme = useTheme();
 
   return (
-    <div className="relative grid aspect-square w-[min(17dvh,170px)] max-w-full place-items-center">
+    <div className="app-icon relative grid aspect-square w-[min(17dvh,170px)] max-w-full place-items-center">
       <span className="icon-bloom absolute inset-[4%] rounded-full" aria-hidden="true" />
       <img
         className="icon-art relative h-auto w-[92%]"

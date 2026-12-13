@@ -1032,6 +1032,16 @@
   overflow-y: auto;
 }
 
+/* A pane's picture (a game's art, the app's icon) is sized by the window's
+   height alone (17dvh). These themes' panels follow the frame, its width
+   as well (--u): there the picture follows the frame too, the same size in
+   a 16:9 window, smaller as a narrower window narrows the panel. */
+:root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"])
+  :is(.xp-screen, .subway-page)
+  :is(.game-art, .app-icon) {
+  width: min(calc(var(--u) * 9.5625), 170px);
+}
+
 :root:is([data-skin="experience"], [data-skin="kinetic"], [data-skin="subway"]) body {
   background: var(--field);
 }
