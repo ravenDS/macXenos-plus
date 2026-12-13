@@ -5,7 +5,7 @@
 > **Multiplayer:** for games played together between Macs on a local network, see the [System Link compatibility list](system_link_compatibility.md).
 
 These are the games macXenos is tested with regularly: 407 of them, plus the
-178 Xbox Live Arcade games further down. Each one is started automatically,
+349 Xbox Live Arcade games further down. Each one is started automatically,
 played to the point shown with a scripted controller, and measured. The four
 columns are four Macs: a base M4 Mac mini, an M4 Pro MacBook Pro, an M1 Max
 MacBook Pro with 32 GB and an M5 Max Mac Studio, all at the original
@@ -463,7 +463,7 @@ smoother.
 
 ## Xbox Live Arcade
 
-178 Xbox Live Arcade games are tested too, in the same way, with the same
+349 Xbox Live Arcade games are tested too, in the same way, with the same
 columns and the same build letters.
 
 | Game | Test reaches | M4 mini | M4 Pro | M1 Max | M5 Max | Notes |
@@ -516,15 +516,88 @@ columns and the same build letters.
 | Battlezone | Pause menu over the first battle | – | – | 60 <sup>i</sup> | – |  |
 | Bejeweled 2 Deluxe | Classic mode, the board | – | – | 60 <sup>i</sup> | – |  |
 | Bejeweled 3 | Classic mode, the board | – | – | 60 <sup>i</sup> | – |  |
+| Bejeweled Blitz LIVE | Pause menu over a Classic game | – | – | 60 <sup>i</sup> | – |  |
+| Bellator: MMA Onslaught | Pause menu over a Super Fight | – | – | 60 <sup>i</sup> | – |  |
+| Ben 10: The Rise of Hex | Level 1, at first control | – | – | 356 <sup>i</sup> | – | Doesn't cap its own frame rate (see below) |
+| Beyond Good & Evil HD | The first fight | – | – | 60 <sup>i</sup> | – |  |
+| Bionic Commando Rearmed 2 | The Puerto Calao pier | – | – | 60 <sup>i</sup> | – |  |
+| Black Knight Sword | The first stage | – | – | 30 <sup>i</sup> | – |  |
 | Blade Kitten | First control, after the opening cutscene | 30 <sup>a</sup> | 30 <sup>a</sup> | 30 <sup>b</sup> | 30 <sup>a</sup> | Half the screen can flash white in the opening cutscene |
 | Bliss Island | Adventure game, the Fruit Smoothie mini-game | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | Tested as the trial |
+| Blood Knights | Chapter 1, at first control | – | – | 30 <sup>i</sup> | – |  |
+| Blood of the Werewolf | Level 1, the first room | – | – | 60 <sup>i</sup> | – |  |
+| Bloodforge | At first control, after the intro | – | – | 30 <sup>i</sup> | – |  |
+| BloodRayne: Betrayal | Chapter 1, the graveyard | – | – | 60 <sup>i</sup> | – |  |
+| Bloody Good Time | Arcade Mode, round 1 | – | – | 30 <sup>i</sup> | – |  |
+| The Bluecoats: North vs South | The 1861 campaign map | – | 710 <sup>i</sup> | – | – | Doesn't cap its own frame rate (see below) |
+| Bomberman Battlefest | Pause menu over Battle round 1 | – | – | 60 <sup>i</sup> | – |  |
+| Bomberman LIVE | Pause menu over a Classic round | – | – | 60 <sup>i</sup> | – |  |
+| Boogie Bunnies | The level 1 tutorial hint | – | – | 60 <sup>i</sup> | – |  |
+| Boom Boom Rocket | The Visualizer city fly-around | – | – | 60 <sup>i</sup> | – |  |
+| Braid | World 2, Tim by the entry door | – | – | 60 <sup>i</sup> | – |  |
 | Brain Challenge | Brain Test, the Balance rule demo | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | Tested as the trial |
 | Brothers: A Tale of Two Sons | The village lane at dusk | 30 <sup>a</sup> | 30 <sup>a</sup> | 30 <sup>b</sup> | 30 <sup>a</sup> |  |
 | Bubble Bobble Neo! | Pause menu over round 1 | – | – | 60 <sup>i</sup> | – |  |
+| Buku Numeros | A Casual puzzle board | – | – | 60 <sup>i</sup> | – |  |
+| Buku Sudoku | A Casual puzzle board | – | – | 60 <sup>i</sup> | – |  |
+| BurgerTime World Tour | Level 1, the chef idle | – | – | 30 <sup>i</sup> | – |  |
 | Call of Duty Classic | Camp Toccoa, the training ground | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> |  |
 | Call of Juarez: Gunslinger | Episode 1, the road by the ruined barn | 30 <sup>a</sup> | 30 <sup>a</sup> | 30 <sup>a</sup> | 30 <sup>b</sup> |  |
+| Capcom Arcade Cabinet | The Black Tiger attract loop | – | – | 60 <sup>i</sup> | – |  |
+| Carcassonne | The first turn of a Basic Game | – | – | 60 <sup>i</sup> | – |  |
 | Castle Crashers | The castle bar, after the opening cutscene | 55 <sup>b</sup> | 56 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>d</sup> | Runs a little under its 60 limit, not yet explained |
+| Castle of Illusion | Level 1, Mickey by the gate | – | – | 30 <sup>i</sup> | – |  |
+| CastleStorm | The first mission's ballista tutorial | – | – | 60 <sup>i</sup> | – |  |
+| Castlevania: Harmony of Despair | Chapter 1, the castle view | – | – | 60 <sup>i</sup> | – |  |
+| Castlevania: Lords of Shadow – Mirror of Fate HD | The prologue's first encounter | – | – | 32 <sup>i</sup> | – | Runs at about 32 fps rather than 30 |
+| Catan | Board setup, placing the first settlement | – | – | 229 <sup>i</sup> | – | Doesn't cap its own frame rate (see below) |
+| CellFactor: Psychokinetic Wars | The tutorial arena | – | – | 60 <sup>i</sup> | – |  |
+| Centipede & Millipede | The Centipede Evolved attract loop | – | – | 60 <sup>i</sup> | – |  |
+| Chessmaster LIVE | An Instant Game on the 3D board | – | – | 60 <sup>i</sup> | – |  |
+| Child of Light | Chapter 1, Aurora in the dark forest | – | – | 60 <sup>i</sup> | – |  |
+| Choplifter HD | The Training Day mission, on the rooftop pad | – | – | 30 <sup>i</sup> | – |  |
+| Cloning Clyde | Level 1, the cloning facility | – | – | 30 <sup>i</sup> | – |  |
+| Coffeetime Crosswords | The first Normal Challenge puzzle | – | – | 60 <sup>i</sup> | – |  |
+| Comic Jumper: The Adventures of Captain Smiley | Level 1, the bank hall | – | – | 30 <sup>i</sup> | – |  |
+| Comix Zone | Episode 1, the first panel | – | – | 60 <sup>i</sup> | – |  |
+| Commanders: Attack of the Genos | Mission 1, the first turn | – | – | 30 <sup>i</sup> | – |  |
+| Contra | Pause menu over stage 1 | – | – | 60 <sup>i</sup> | – |  |
+| Contrast | Chapter 1, Didi's attic | – | – | 30 <sup>i</sup> | – |  |
+| Counter-Strike: Global Offensive | The Weapons Course range | – | – | 30 <sup>i</sup> | – |  |
+| Crazy Machines Elements | The first Rigid Basics puzzle | – | – | 30 <sup>i</sup> | – |  |
+| Crazy Taxi | A 10-minute shift, the first street | – | – | 60 <sup>i</sup> | – |  |
+| CrazyMouse | Pause menu over Story stage 1 | – | – | 60 <sup>i</sup> | – |  |
+| Crimson Alliance | Fall of Byzan, the first hall | – | – | 30 <sup>i</sup> | – |  |
+| Crystal Defenders | The first tutorial card | – | – | 60 <sup>i</sup> | – |  |
+| Crystal Quest | Wave 1 | – | – | 60 <sup>i</sup> | – | One of two test runs averaged 56 fps |
+| Cyberball 2072 | A Rookie League match | – | – | 60 <sup>i</sup> | – |  |
+| Dance! It's Your Stage | Pause menu over the rooftop stage | – | – | 60 <sup>i</sup> | – |  |
+| Darkstalkers Resurrection | Training Mode, Romania stage | – | – | 60 <sup>i</sup> | – |  |
+| Darwinia | The Garden island introduction | – | – | 60 <sup>i</sup> | – |  |
+| Dash of Destruction | T-Rex level 1, Borderville | – | – | 30 <sup>i</sup> | – |  |
+| Days of Thunder Arcade | A Free Race at Las Vegas | – | – | 60 <sup>i</sup> | – | Menu backgrounds draw as flat grey shapes on black |
+| Daytona USA | Pause menu over a Beginner race | – | – | 60 <sup>i</sup> | – |  |
+| Dead Rising 2: Case West | Pause menu over the first fight | – | – | 30 <sup>i</sup> | – |  |
+| Dead Rising 2: Case Zero | The Still Creek safehouse | – | – | 30 <sup>i</sup> | – |  |
+| Dead Space Ignition | Pause menu over the first hack | – | – | 60 <sup>i</sup> | – |  |
+| Deadlight | The first warehouse | – | – | 30 <sup>i</sup> | – |  |
+| Death Tank | The tutorial round | – | – | 60 <sup>i</sup> | – |  |
+| DeathSpank | The first forest clearing | – | – | 30 <sup>i</sup> | – |  |
+| DeathSpank: The Baconing | The throne-room hub | – | 30 <sup>i</sup> | – | – |  |
 | DeathSpank: Thongs of Virtue | The prison camp kitchen | 30 <sup>a</sup> | 30 <sup>a</sup> | 30 <sup>b</sup> | 30 <sup>a</sup> |  |
+| Deep Black: Episode 1 | The tutorial docks | – | – | 178 <sup>i</sup> | – | Doesn't cap its own frame rate (see below) |
+| Defender | Pause menu over wave 1 | – | – | 60 <sup>i</sup> | – |  |
+| Defenders of Ardania | The tutorial map | – | – | 136 <sup>i</sup> | – | Doesn't cap its own frame rate (see below) |
+| Defense Grid: The Awakening | The first map | – | – | 57 <sup>i</sup> | – | Runs at 52-60 fps rather than 60 |
+| Defense Technica | Stage 01, the tutorial | – | – | 30 <sup>i</sup> | – |  |
+| Dig Dug | Pause menu over round 1 | – | – | 60 <sup>i</sup> | – |  |
+| Discs of Tron | Pause menu over the first round | – | – | 60 <sup>i</sup> | – |  |
+| Dogfight 1942 | The Midway runway tutorial | – | – | 200 <sup>i</sup> | – | Doesn't cap its own frame rate (see below) |
+| Dollar Dash | The Boot Camp tutorial | – | – | 30 <sup>i</sup> | – |  |
+| Domino Master | A Straight game, the player's turn | – | – | 60 <sup>i</sup> | – |  |
+| Doom | E1M1, the start | – | – | 60 <sup>i</sup> | – |  |
+| Doom II | MAP01, Entryway | – | – | 60 <sup>i</sup> | – |  |
+| Doritos Crash Course | USA 1, Safety First | – | – | 60 <sup>i</sup> | – | The player's avatar is never drawn in a level |
 | Dragon's Lair | Pause menu over the game | – | – | – | 60 <sup>i</sup> |  |
 | Dream Chronicles | The first dream room, under the tutorial dialog | – | – | – | 30 <sup>i</sup> |  |
 | Droplitz | Pause menu over the board | – | – | – | 60 <sup>i</sup> |  |
@@ -534,6 +607,7 @@ columns and the same build letters.
 | Dungeon Defenders | The Tavern hub | – | – | – | 30 <sup>i</sup> |  |
 | Dungeon Fighter LIVE: Fall of Hendon Myre | The tutorial forest | – | – | – | 60 <sup>i</sup> |  |
 | Dungeons & Dragons: Chronicles of Mystara | Pause menu over the first stage | – | – | – | 60 <sup>i</sup> |  |
+| Dungeons & Dragons: Daggerdale | The first level, the mine yard | – | – | 30 <sup>i</sup> | – | Says no save device is selected; plays on without saving |
 | Dustforce | The Nexus hub at the Tutorial door | – | – | – | 60 <sup>i</sup> |  |
 | E4: Every Extend Extra Extreme | The first stage in play | – | – | – | 60 <sup>i</sup> |  |
 | Earthworm Jim HD | New Junk City, the start of the level | 57 <sup>b</sup> | 56 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>d</sup> |  |
@@ -543,7 +617,9 @@ columns and the same build letters.
 | Enclevement Experiment | Round 1 instructions | – | – | – | 60 <sup>i</sup> |  |
 | EXIT | The training stage | – | – | – | 60 <sup>i</sup> |  |
 | EXIT 2 | The training stage | – | – | – | 60 <sup>i</sup> |  |
+| The Expendables 2 Videogame | Chapter 1, after the helicopter insertion | – | 30 <sup>i</sup> | – | – |  |
 | Fable II Pub Games | The Fortune's Tower tutorial betting step | – | – | – | 60 <sup>i</sup> |  |
+| The Fancy Pants Adventures | A Local Game, the opening room | – | 60 <sup>i</sup> | – | – |  |
 | Far Cry 3: Blood Dragon | After the landing, under the first tutorial box | – | – | – | 30 <sup>i</sup> |  |
 | Far Cry Classic | Training, in the dark bunker tunnel | – | – | – | 30 <sup>i</sup> | The Training load hung once in 4 runs |
 | Feeding Frenzy | Stage 1, the angelfish idle | – | – | – | 60 <sup>i</sup> | A black box covers the HUD left of the score |
@@ -567,6 +643,11 @@ columns and the same build letters.
 | Gel: Set & Match | The Action Mode tutorial board | – | – | – | 60 <sup>i</sup> |  |
 | Geometry Wars 3: Dimensions | Level 1, the ship idle on the sphere | – | – | – | 60 <sup>i</sup> |  |
 | Geometry Wars: Retro Evolved | Pause menu over the arena | – | – | – | 60 <sup>i</sup> |  |
+| Geometry Wars: Retro Evolved 2 | Deadline mode, the ship idle | – | – | – | 60 <sup>i</sup> |  |
+| Ghostbusters: Sanctum of Slime | The Training Day lobby | – | – | – | 60 <sup>i</sup> |  |
+| Giana Sisters: Twisted Dreams | Level 1, the cavern | – | – | – | 30 <sup>i</sup> |  |
+| Gin Rummy | The card table | – | – | – | 60 <sup>i</sup> |  |
+| Girl Fight | Pause menu over round 1 | – | – | – | 60 <sup>i</sup> |  |
 | Guardian Heroes | Story mode, the tavern at the start of stage 1 | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> | Tested as the trial |
 | Guardians of Middle-Earth | Training match, first lesson card | 30 <sup>a</sup> | 30 <sup>a</sup> | 30 <sup>b</sup> | 30 <sup>a</sup> |  |
 | Halo: Spartan Assault | Mission A-1, the outpost on an icy moon | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | Tested as the trial |
@@ -579,10 +660,12 @@ columns and the same build letters.
 | The King of Fighters 2002 Unlimited Match | Team Play, a CPU vs CPU team match | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | Tested as the trial |
 | KOF SKY STAGE | Pause menu over stage 1 | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | Tested as the trial |
 | Lara Croft and the Guardian of Light | The Temple of Light entrance, the first bomb prompt | 30 <sup>b</sup> | 30 <sup>a</sup> | 30 <sup>a</sup> | 30 <sup>a</sup> |  |
+| The Legend of Korra | The Spirit World tutorial fight | – | 60 <sup>i</sup> | – | – |  |
 | Marvel Puzzle Quest: Dark Reign | The first match board | 30 <sup>b</sup> | 30 <sup>a</sup> | 30 <sup>a</sup> | 30 <sup>a</sup> |  |
 | Marvel vs. Capcom Origins | Arcade mode, pause menu over the first fight | 60 <sup>i</sup> | – | – | – |  |
 | Masquerade: The Baubles of Doom | Medium, the town square after the opening movie | 60 <sup>i</sup> | – | – | – |  |
 | Matt Hazard: Blood Bath and Beyond | The Hate Boat, the pool deck | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> |  |
+| The Maw | The crash site | – | 30 <sup>i</sup> | – | – |  |
 | Max: The Curse of Brotherhood | New game, Max on the canyon ledge | 30 <sup>i</sup> | – | – | – |  |
 | Mega Man 10 | Solar Man's stage, the first room | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>b</sup> | Tested as the trial |
 | Mercury Hg | Discovery Mode, the tutorial board | 60 <sup>i</sup> | – | – | – |  |
@@ -590,6 +673,7 @@ columns and the same build letters.
 | Metal Slug 3 | Single player, pause menu in mission 1 | 60 <sup>i</sup> | – | – | – | Pausing early in mission 1 froze the game in 1 of 4 runs |
 | Metal Slug XX | Combat Mission, pause menu in mission 1 | 60 <sup>i</sup> | – | – | – |  |
 | Microbot | The first level, the bot idle | 30 <sup>i</sup> | – | – | – |  |
+| Might & Magic: Clash of Heroes | A Quick Battle board | – | – | 60 <sup>i</sup> | – |  |
 | Military Madness: Nectaris | Normal campaign, the first lunar map | 60 <sup>i</sup> | – | – | – |  |
 | Minecraft: Story Mode - Episode 1 | Trial, free roam in the treehouse | 30 <sup>i</sup> | – | – | – |  |
 | Minecraft: Xbox 360 Edition | New Peaceful world, the player idle by a lake | 60 <sup>i</sup> | – | – | – |  |
@@ -623,9 +707,54 @@ columns and the same build letters.
 | Orcs Must Die! | The Hallway, the first level | 30 <sup>b</sup> | 30 <sup>a</sup> | 30 <sup>a</sup> | 30 <sup>a</sup> |  |
 | Outland | The opening, the treehouse | 60 <sup>i</sup> | – | – | – |  |
 | Outpost Kaloki X | The first tutorial message over the station | 60 <sup>i</sup> | – | – | – |  |
+| Pacific Rim | Pause menu over the tutorial battle | 60 <sup>i</sup> | – | – | – |  |
 | PAC-MAN | Pause menu over the maze | 60 <sup>i</sup> | – | – | – |  |
 | PAC-MAN Championship Edition | Championship Mode, the replay after the run | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | Tested as the trial |
+| Panzer General: Allied Assault | The tutorial board | 60 <sup>i</sup> | – | – | – |  |
+| Peggle | Stage 1-1, the board before the first shot | 60 <sup>i</sup> | – | – | – |  |
+| Peggle 2 | The first board, under the tutorial bubble | 30 <sup>i</sup> | – | – | – |  |
+| Penny Arcade Adventures: Episode One | Pause menu over the yard | 60 <sup>i</sup> | – | – | – |  |
+| Penny Arcade Adventures: Episode Two | Tycho's dialog over the suburb | 60 <sup>i</sup> | – | – | – |  |
+| Perfect Dark | The Carrington Institute | 60 <sup>i</sup> | – | – | – |  |
+| Phantasy Star II | The intro text | 60 <sup>i</sup> | – | – | – |  |
+| Phantom Breaker: Battle Grounds | Pause menu over stage 1 | 60 <sup>i</sup> | – | – | – |  |
+| Pid | The first area | 196 <sup>i</sup> | – | – | – | Doesn't cap its own frame rate (see below) |
+| The Pinball Arcade | Arabian Nights, ball 1 | 60 <sup>i</sup> | – | – | – |  |
+| Pinball FX | Pause menu over the Speed Machine table | 60 <sup>i</sup> | – | – | – |  |
+| Pinball FX2 | The Secrets of the Deep table's attract tour | 60 <sup>i</sup> | – | – | – |  |
+| Pirates vs Ninjas Dodgeball | Pause menu over Booty Island | 60 <sup>i</sup> | – | – | – |  |
+| Plants vs. Zombies | Level 1-1, the tutorial lawn | 60 <sup>i</sup> | – | – | – |  |
+| Poker Night at the Inventory 2 | The tutorial card over the table | 30 <sup>i</sup> | – | – | – |  |
+| Poker Smash | The Action Mode tutorial board | 201 <sup>i</sup> | – | – | – | Doesn't cap its own frame rate (see below) |
+| Polar Panic | Pause menu over Chapter 1, Stage 1 | 60 <sup>i</sup> | – | – | – |  |
+| Pool Nation | A Free Play table | 60 <sup>i</sup> | – | – | – |  |
+| Portal: Still Alive | The first test chamber, at the first portal | 30 <sup>i</sup> | – | – | – |  |
+| PowerUp Forever | Pause menu over Arcade mode | 30 <sup>i</sup> | – | – | – |  |
+| Prince of Persia Classic | Dungeon level 1 | 60 <sup>i</sup> | – | – | – |  |
 | Prison Architect: Xbox 360 Edition | Prison Stories chapter 1, the canteen | 30 <sup>a</sup> | 30 <sup>a</sup> | 30 <sup>b</sup> | 30 <sup>a</sup> | Tested as the trial |
+| Puddle | Pause panel over Coffee Break | 60 <sup>i</sup> | – | – | – |  |
+| Putty Squad | The tutorial card over the Training Gym | 33 <sup>i</sup> | – | – | – | Runs at about 33 fps in the level rather than 30 |
+| Puzzle Arcade | The 35-piece jigsaw board (trial) | 50 <sup>i</sup> | – | – | – | Runs at 45-52 fps against its 60 cap |
+| PUZZLE BOBBLE Live! | Pause menu over zone A-1 | 60 <sup>i</sup> | – | – | – |  |
+| Puzzle Chronicles | The tutorial prompt over the village map | 600 <sup>i</sup> | – | – | – | Doesn't cap its own frame rate (see below) |
+| Puzzle Quest 2 | A Quick Battle board | 676 <sup>i</sup> | – | – | – | Doesn't cap its own frame rate (see below) |
+| Puzzle Quest: Challenge of the Warlords | An Instant Action battle board | 58 <sup>i</sup> | – | – | – | Some menus run at 30-55 fps |
+| Puzzle Quest: Galactrix | A Quick Battle board | 327 <sup>i</sup> | – | – | – | Doesn't cap its own frame rate (see below) |
+| Puzzlegeddon | The Basics tutorial board | 60 <sup>i</sup> | – | – | – |  |
+| QIX++ | Pause menu over Section 1 | 60 <sup>i</sup> | – | – | – |  |
+| Quake Arena Arcade | Pause menu over the training arena | 60 <sup>i</sup> | – | – | – | The arena is washed out (pinkish-white) |
+| Quantum Conundrum | The first room | 30 <sup>i</sup> | – | – | – |  |
+| Quarrel | A Quick Match, waiting for the player | 60 <sup>i</sup> | – | – | – |  |
+| Radiant Silvergun | Pause menu over Arcade stage 3A | 60 <sup>i</sup> | – | – | – | Play runs at about 30 fps at the start |
+| Rainbow Islands: Towering Adventure! | Stage 1, the opening dialog | 60 <sup>i</sup> | – | – | – |  |
+| Raskulls | Pause menu over the first Story level | 60 <sup>i</sup> | – | – | – |  |
+| The Raven: Legacy of a Master Thief | Chapter 1, the train compartment | – | 60 <sup>i</sup> | – | – |  |
+| Rayman 3 HD | The opening forest tunnel | 60 <sup>i</sup> | – | – | – |  |
+| RAYSTORM HD | Pause menu over stage 1 | 60 <sup>i</sup> | – | – | – |  |
+| R.B.I. Baseball 14 | Bottom of the 1st, waiting for the pitch | 60 <sup>i</sup> | – | – | – |  |
+| Realms of Ancient War | The Mausoleum Ruins, the first level | 30 <sup>i</sup> | – | – | – |  |
+| R.I.P.D. The Game | Pause menu over the first match | 58 <sup>i</sup> | – | – | – | Play runs at 40-46 fps |
+| RISK: Factions | The campaign board | 30 <sup>i</sup> | – | – | – |  |
 | R-Type Dimensions | R-Type stage 1, in 3D | 43 <sup>a</sup> | 60 <sup>b</sup> | 41 <sup>a</sup> | 60 <sup>a</sup> |  |
 | Rez HD | Pause menu over Area 1 | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> |  |
 | RISK | World Domination, a game between three computer players | 60 <sup>c</sup> | – | – | – | Tested as the trial |
@@ -636,16 +765,58 @@ columns and the same build letters.
 | The Secret of Monkey Island: Special Edition | New game, Guybrush on the dock at night | 60 <sup>i</sup> | – | – | – |  |
 | SEGA Bass Fishing | Arcade Mode, the Lodge | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> |  |
 | Serious Sam 3: BFE | Broken Wings demo, the Cairo park | 16 <sup>b</sup> | 14 <sup>a</sup> | 6 <sup>d</sup> | 11 <sup>d</sup> | Tested as the trial. The buildings behind the park can render solid black, and the level runs at about 15 on the M4 Macs and 6 on the M1 Max |
+| The Simpsons Arcade Game | Pause menu over Stage 1, Downtown | – | 60 <sup>i</sup> | – | – |  |
 | Snoopy Flying Ace | Mission 1, the Frozen Fjord ring race | 31 <sup>a</sup> | 31 <sup>a</sup> | 31 <sup>b</sup> | 31 <sup>a</sup> | Tested as the trial |
 | Sonic & Knuckles | Mushroom Hill Zone, act 1 | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> |  |
 | SoulCalibur II HD Online | Arcade fight, Mitsurugi vs Cassandra | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> |  |
+| The Splatters | Become a Talent, level 1 | – | 60 <sup>i</sup> | – | – |  |
+| Star Raiders | Mission 1, the turret cockpit | – | 30 <sup>i</sup> | – | – |  |
+| State of Decay | Pause menu over the opening campsite fight | – | 31 <sup>i</sup> | – | – | Much of the 3D scene is a flat lavender-blue; runs at about 31 fps rather than 30 |
+| Storm | Spring Day 01, under the welcome sign | – | 60 <sup>i</sup> | – | – |  |
+| Street Fighter II' Hyper Fighting | Training, Ryu against Ryu, idle | – | 60 <sup>i</sup> | – | – |  |
+| Street Trace: NYC | Pause menu over a Takedown match | – | 245 <sup>i</sup> | – | – | Doesn't cap its own frame rate (see below) |
+| Streets of Rage 2 | Pause menu over stage 1 | – | 60 <sup>i</sup> | – | – |  |
+| Super Contra | Pause menu over stage 1 | – | 60 <sup>i</sup> | – | – |  |
+| Super Meat Boy | Level 1-1, idle | – | 60 <sup>i</sup> | – | – |  |
+| Super Puzzle Fighter II Turbo HD Remix | Pause menu over Arcade mode | 60 <sup>i</sup> | – | – | – |  |
 | Super Street Fighter II Turbo HD Remix | Training mode, Ryu vs Ken | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> |  |
+| Super Time Force | The HQ dialog after the intro | – | 60 <sup>i</sup> | – | – |  |
+| Swarm | Level 1, the swarm idle at the start | – | 60 <sup>i</sup> | – | – |  |
+| Switchball | Sky World level 1, the ball at rest | – | 27 <sup>i</sup> | – | – | Runs at about 27 fps on every screen |
+| Syberia | The Valadilene inn lobby, the first room | – | 60 <sup>i</sup> | – | – |  |
+| Syberia II | The train compartment, the first room | – | 60 <sup>i</sup> | – | – |  |
+| Takedown: Red Sabre | The Killhouse training mission | – | 30 <sup>i</sup> | – | – | The loading screen is corrupted |
+| Tales from Space: Mutant Blobs Attack | Level 1, the dorm room | – | 60 <sup>i</sup> | – | – |  |
+| Tales from the Borderlands | The main menu over the desert scene | – | 30 <sup>i</sup> | – | – |  |
+| Tecmo Bowl Throwback | Pause menu over a Preseason game | – | 60 <sup>i</sup> | – | – |  |
 | Teenage Mutant Ninja Turtles 1989 Arcade | Pause menu over Scene 1 | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> |  |
+| Teenage Mutant Ninja Turtles: Out of the Shadows | The Prelude, April's warehouse loft | – | 30 <sup>i</sup> | – | – |  |
+| Teenage Mutant Ninja Turtles: Turtles in Time Re-Shelled | Story scene 1, Big Apple 3 AM | – | 183 <sup>i</sup> | – | – | Doesn't cap its own frame rate (see below) |
+| Tempest | Pause menu over Evolved wave 1 | – | 60 <sup>i</sup> | – | – |  |
+| Tetris Splash | The Marathon tutorial board | – | 567 <sup>i</sup> | – | – | Doesn't cap its own frame rate (see below) |
+| Texas Cheat'em | Pause menu over a Career match | – | 60 <sup>i</sup> | – | – |  |
+| Texas Hold 'em | A Tournament table | – | 60 <sup>i</sup> | – | – | Standard Game stops responding after the bankroll summary |
+| Things on Wheels | The Prologue sandbox | – | 60 <sup>i</sup> | – | – |  |
+| Thunder Wolves | Mission 1 | – | 126 <sup>i</sup> | – | – | Doesn't cap its own frame rate (see below) |
+| Ticket to Ride | The tutorial board | – | 60 <sup>i</sup> | – | – |  |
+| Time Pilot | Pause menu over stage 1 | – | 60 <sup>i</sup> | – | – |  |
+| TiQal | The first stage | – | 60 <sup>i</sup> | – | – |  |
+| TNT Racers | Pause menu over the tutorial race | – | 60 <sup>i</sup> | – | – | About 15 s of white frames at start-up |
+| Torchlight | The town of Torchlight | – | 60 <sup>i</sup> | – | – |  |
+| Tour de France 2009 | A stage race, the peloton | – | 60 <sup>i</sup> | – | – |  |
+| Tower Bloxx Deluxe | A Quick Game | – | 60 <sup>i</sup> | – | – |  |
 | Trials Evolution | First career event, on the start ramp | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> |  |
 | Trials Fusion | Training Program 1, at the start line | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> | A flat brown patch covers part of the track, and white specks show along some edges |
 | Trials HD | Tutorial track, at the start gate | 60 <sup>a</sup> | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> |  |
+| TRON | Pause menu over the first stage | – | 60 <sup>i</sup> | – | – | The arcade game itself runs at about 30 fps |
+| The UnderGarden | The first level, the cavern | – | 60 <sup>i</sup> | – | – |  |
 | Virtua Fighter 2 | Pause menu over the first Arcade fight | 60 <sup>a</sup> | 60 <sup>b</sup> | 60 <sup>a</sup> | 60 <sup>a</sup> |  |
 | Virtual-On Oratorio Tangram | Observer mode CPU match, paused | 60 <sup>a</sup> | – | 60 <sup>a</sup> | 60 <sup>a</sup> |  |
+| The Walking Dead | Episode 1, after the opening | – | 30 <sup>i</sup> | – | – |  |
+| The Walking Dead: Michonne | Episode 1, the bushes | – | 30 <sup>i</sup> | – | – |  |
+| The Walking Dead: Season Two | Episode 1, the opening | – | 30 <sup>i</sup> | – | – |  |
+| The War of the Worlds | The first gameplay, among the wreckage | – | 60 <sup>i</sup> | – | – |  |
+| The Wolf Among Us | Episode 1, the opening | – | 30 <sup>i</sup> | – | – |  |
 
 Every figure in the tables comes from a test where the game was still running
 at the end and hit no GPU error. Notes list the problems still open in these games;
