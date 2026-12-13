@@ -243,9 +243,9 @@ a grey ground, darker overhead; the names in lower case across the top, the
 current one bright, sliding along when it would pass the edge; Home's cards as
 flat green tiles, three small ones to a column (Open a game, Game folders and
 one Installed content for installing and managing) and All games large,
-showing a tilted wall of the games, the most recently played first; the tile
-with the cursor lifts (the arrows move between them, past the last column to
-the next page); and on every other page the blade's own list and pane on a flat
+showing a tilted wall of the games, the most recently played first, each row
+starting further along the list; the tile with the cursor lifts (the arrows and
+the mouse move it between them, past the last column to the next page); and on every other page the blade's own list and pane on a flat
 panel with square corners, its cursor a green bar (← → change page, B back to
 Home). LB and RB change page from anywhere. A tile with nothing to do opens
 Home's own list at that row, its pane's actions ready. Night darkens the ground

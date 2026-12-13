@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 import type { BladeDef } from "./blade";
 import { BladeMenu, TrayPill, type MenuItem } from "./blade-menu";
 import { DeckLegend, HideMenu, Player, type DeckLegendEntry } from "./channel-deck";
@@ -116,9 +116,22 @@ function neighbour(slots: Slot[], from: number, dx: number, dy: number): number 
 const u = (px: number) => `calc(var(--u) * ${(px / PX_PER_U).toFixed(3)})`;
 
 /** The wall on All games: 7 x 5 thumbnails, tilted, enough to cover the
-    tile. The most recently played first, round again when there are fewer
-    games than places. */
-const WALL_CELLS = 35;
+    tile. */
+const WALL_COLUMNS = 7;
+const WALL_ROWS = 5;
+
+/** The games on the wall, row by row: the most recently played first, round
+    again when there are fewer games than places. Each row starts further
+    along the list than the one above (with 12 games, 0-6, then 2-8, then
+    4-10...), so a short list doesn't line up in columns; with enough games
+    for every place, each row simply goes on where the last one ended. */
+function wallOrder(count: number): number[] {
+  const step = Math.min(WALL_COLUMNS, Math.max(2, Math.floor(count / WALL_ROWS)));
+  return Array.from({ length: WALL_ROWS * WALL_COLUMNS }, (_, at) => {
+    const row = Math.floor(at / WALL_COLUMNS);
+    return (row * step + (at % WALL_COLUMNS)) % count;
+  });
+}
 
 /** All games' picture: the games themselves, their icons (or, for a game
     with none yet, its name on a square of green), set out in a tilted
@@ -127,7 +140,7 @@ const WALL_CELLS = 35;
 const GameWall = memo(function GameWall({ games }: { games: RecentTitle[] }) {
   const shown = useMemo(() => {
     const recent = sorted(games, "recent");
-    return recent.length ? Array.from({ length: WALL_CELLS }, (_, at) => recent[at % recent.length]) : [];
+    return recent.length ? wallOrder(recent.length).map((at) => recent[at]) : [];
   }, [games]);
   return (
     <span className="subway-wall" aria-hidden="true">
@@ -163,8 +176,8 @@ function Tile({
   register: (el: HTMLElement | null) => void;
   /** A click on a tile that is a button: it does what A does. */
   onPick: () => void;
-  /** A click on a tile that is a link: the first one puts the cursor on it,
-      the next one follows it. */
+  /** The pointer moved onto the tile, or a click on a tile that is a link
+      (the first click puts the cursor on it, the next one follows it). */
   onPoint: () => void;
 }) {
   const shared = {
@@ -172,7 +185,12 @@ function Tile({
     "data-size": slot.big ? "big" : "small",
     "aria-current": focused ? ("true" as const) : undefined,
     tabIndex: focused ? 0 : -1,
-    style: { left: u(slot.x), top: u(slot.y), width: u(slot.w), height: u(slot.h) }
+    style: { left: u(slot.x), top: u(slot.y), width: u(slot.w), height: u(slot.h) },
+    // The cursor follows the mouse, as it does over the blades' rows; only
+    // a real move counts, not the grid sliding under a resting pointer.
+    onPointerMove: (event: PointerEvent) => {
+      if (!focused && (event.movementX || event.movementY)) onPoint();
+    }
   };
   const inner = (
     <>
@@ -652,7 +670,10 @@ export function SubwayDeck({ blades, state }: { blades: BladeDef[]; state: Nativ
                       tileEls.current[to] = el;
                     }}
                     onPick={() => activate(to)}
-                    onPoint={() => setFocus(to)}
+                    onPoint={() => {
+                      if (to !== live.current.index) playSound("focus");
+                      setFocus(to);
+                    }}
                   />
                 ) : null
               )}

@@ -372,10 +372,11 @@
 
 /* --- The other pages: the blade's menu on a flat panel ---------------------- */
 
+/* Centred on the frame, its edges under the first name's. */
 .subway-page {
   position: absolute;
-  left: calc(var(--u) * 18.05);
-  right: calc(var(--u) * 7.3);
+  left: calc(var(--u) * 12.1);
+  right: calc(var(--u) * 12.1);
   top: calc(var(--u) * 14.22);
   bottom: calc(var(--u) * 8.6);
   display: flex;

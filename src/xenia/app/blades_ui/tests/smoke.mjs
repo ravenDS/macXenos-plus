@@ -423,6 +423,16 @@ const tests = {
     const wall = await page.eval("document.querySelectorAll('.subway-tile[data-size=big] .subway-wall-cell').length");
     expect(wall === 35, `All games shows ${wall} games on its wall`);
     expect((await page.eval(tile)) === "Open a game", `the cursor starts on ${await page.eval(tile)}`);
+    // The cursor follows the mouse onto a tile.
+    const at = JSON.parse(await page.eval(`JSON.stringify((() => {
+      const r = [...document.querySelectorAll('.subway-tile')].find((e) => e.textContent.startsWith('Installed content')).getBoundingClientRect();
+      return [r.x + r.width / 2, r.y + r.height / 2];
+    })())`));
+    await page.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: at[0] - 20, y: at[1] - 10 });
+    await page.call("Input.dispatchMouseEvent", { type: "mouseMoved", x: at[0], y: at[1] });
+    expect((await page.eval(tile)) === "Installed content", `the mouse put the cursor on ${await page.eval(tile)}`);
+    await page.key("ArrowUp");
+    await page.key("ArrowUp");
     // The arrows go between tiles, and past the last column to the next page.
     await page.key("ArrowDown");
     expect((await page.eval(tile)) === "Game folders", `↓ went to ${await page.eval(tile)}`);
